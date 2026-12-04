@@ -1,0 +1,16 @@
+{
+  "name": "auth-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["auth"],
+  "projectType": "application",
+  "targets": {
+    "e2e": {
+      "command": "jest --passWithNoTests",
+      "options": {
+        "cwd": "apps/auth-e2e"
+      },
+      "outputs": ["{workspaceRoot}/coverage/{e2eProjectRoot}"],
+      "dependsOn": ["auth:build", "auth:serve"]
+    }
+  }
+}
