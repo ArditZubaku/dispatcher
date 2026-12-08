@@ -21,6 +21,9 @@ migrate-db:
 prisma-studio:
 	npx nx prisma-studio $(SERVICE)
 
+run:
+	npx nx serve $(SERVICE)
+
 build:
 	npx nx build $(SERVICE)
 
