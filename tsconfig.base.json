@@ -1,6 +1,7 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
+    "types": ["node"],
     "rootDir": ".",
     "sourceMap": true,
     "declaration": false,
@@ -8,12 +9,13 @@
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "importHelpers": true,
-    "target": "es2015",
-    "module": "esnext",
+    "target": "ES2023",
+    "module": "ESNext",
+    "strict": true,
+    "esModuleInterop": true,
     "lib": ["es2020", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
-    "strict": false,
     "paths": {}
   },
   "exclude": ["node_modules", "tmp"]

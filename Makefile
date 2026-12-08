@@ -1,2 +1,37 @@
+SERVICE=auth
+
 setup-ci:
-  npx nx g @nx/workspace:ci-workflow --ci=github
+	npx nx g @nx/workspace:ci-workflow --ci=github
+
+approve-scripts:
+	npm install-scripts approve @parcel/watcher @prisma/engines nx prisma esbuild fsevents
+
+prisma-init:
+	npx prisma init --datasource-provider postgresql --output ../generated/prisma
+
+check-affected:
+	npx nx affected -t lint test build
+
+generate-types:
+	npx nx generate-types $(SERVICE)
+
+migrate-db:
+	npx nx migrate-db $(SERVICE)
+
+prisma-studio:
+	npx nx prisma-studio $(SERVICE)
+
+build:
+	npx nx build $(SERVICE)
+
+format:
+	npx nx format $(SERVICE)
+
+lint:
+	npx nx lint $(SERVICE)
+
+up:
+	docker compose up -d
+
+down:
+	docker compose down -v

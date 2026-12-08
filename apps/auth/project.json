@@ -5,6 +5,9 @@
   "projectType": "application",
   "tags": [],
   "targets": {
+    "build": {
+      "dependsOn": ["generate-types"]
+    },
     "prune-lockfile": {
       "dependsOn": ["build"],
       "cache": true,
@@ -52,12 +55,31 @@
       }
     },
     "test": {
+      "dependsOn": ["generate-types"],
       "options": {
         "passWithNoTests": true,
         "env": {
           "...": true,
           "NODE_OPTIONS": "--experimental-vm-modules"
         }
+      }
+    },
+    "generate-types": {
+      "command": "prisma generate",
+      "options": {
+        "cwd": "apps/auth"
+      }
+    },
+    "migrate-db": {
+      "command": "prisma migrate dev",
+      "options": {
+        "cwd": "apps/auth"
+      }
+    },
+    "prisma-studio": {
+      "command": "prisma studio",
+      "options": {
+        "cwd": "apps/auth"
       }
     }
   }
