@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../../../node_modules/@prisma-clients/auth"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {

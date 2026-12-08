@@ -47,3 +47,4 @@ Thumbs.db
 /generated/prisma
 
 /generated/prisma
+/apps/auth/src/generated
