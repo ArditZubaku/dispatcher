@@ -6,6 +6,7 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -13,10 +14,11 @@ async function bootstrap() {
   const globalPrefix = 'api';
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
   app.setGlobalPrefix(globalPrefix);
-  const port = process.env.PORT || 3000;
+  const cfgService = app.get(ConfigService);
+  const port = cfgService.getOrThrow('PORT');
   await app.listen(port);
   // Set when Nx waits for this server to be ready
-  if (process.env.NX_READY_SIGNAL_SOCKET) {
+  if (cfgService.get('NX_READY_SIGNAL_SOCKET')) {
     try {
       // Function keeps TypeScript and bundlers from rewriting or bundling the import
       const load = new Function('s', 'return import(s)') as (
