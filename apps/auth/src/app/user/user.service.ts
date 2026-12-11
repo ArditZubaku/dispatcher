@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Prisma } from '../../generated/prisma/client';
+import { type Prisma } from '../../generated/prisma/client';
 import { hash } from 'bcryptjs';
 
 @Injectable()
@@ -20,6 +20,12 @@ export class UserService {
       omit: {
         password: true,
       },
+    });
+  }
+
+  async getUser(args: Prisma.UserWhereUniqueInput): Promise<Prisma.UserModel> {
+    return this.prisma.user.findUniqueOrThrow({
+      where: args,
     });
   }
 }
