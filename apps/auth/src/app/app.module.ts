@@ -15,6 +15,11 @@ import { GQLContext } from '@dispatcher/common';
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: true,
+      graphiql: {
+        url: '/graphql',
+        shouldPersistHeaders: true,
+        isHeadersEditorEnabled: true,
+      },
       context: (ctx: GQLContext) => {
         return {
           req: ctx.req,
