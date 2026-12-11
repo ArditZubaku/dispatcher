@@ -1,5 +1,8 @@
 pre-commit:
   jobs:
+    - name: nx-lint
+      run: npx nx affected:lint --fix --files
+      stage_fixed: true
     - name: nx-format
       run: npx nx format:write
       stage_fixed: true
