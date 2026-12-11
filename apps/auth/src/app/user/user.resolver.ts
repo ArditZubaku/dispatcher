@@ -4,6 +4,8 @@ import { UserService } from './user.service';
 import { CreateUserInput } from './inputs';
 import { UseGuards } from '@nestjs/common';
 import { GqlJwtAuthGuard } from '../auth/guards';
+import { CurrentUser } from '../auth/current-user.decorator';
+import { TokenPayload } from '../auth/interfaces';
 
 @Resolver(() => User)
 export class UserResolver {
@@ -11,7 +13,8 @@ export class UserResolver {
 
   @UseGuards(GqlJwtAuthGuard)
   @Query(() => [User], { name: 'users', nullable: false })
-  async findAll() {
+  async findAll(@CurrentUser() { userId }: TokenPayload) {
+    console.log({ userId });
     return this.userService.findAll();
   }
 
