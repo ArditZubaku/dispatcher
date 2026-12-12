@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { Fibonacci } from './fibonacci';
 import { DiscoveryModule } from '@golevelup/nestjs-discovery';
-import { JobsService } from './jobs.service';
+import { JobsService } from './JobsService';
 import { JobsResolver } from './jobs.resolver';
 
 @Module({
