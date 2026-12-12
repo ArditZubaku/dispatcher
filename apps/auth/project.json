@@ -1,20 +1,20 @@
 {
   "name": "auth",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "apps/auth/src",
+  "sourceRoot": "{projectRoot}/src",
   "projectType": "application",
   "tags": [],
   "targets": {
     "build": {
-      "dependsOn": ["generate-proto", "generate-types"]
+      "dependsOn": ["generate-proto", "generate-prisma-types"]
     },
     "prune-lockfile": {
       "dependsOn": ["build"],
       "cache": true,
       "executor": "@nx/js:prune-lockfile",
       "outputs": [
-        "{workspaceRoot}/dist/apps/auth/package.json",
-        "{workspaceRoot}/dist/apps/auth/package-lock.json"
+        "{workspaceRoot}/dist/{projectRoot}/package.json",
+        "{workspaceRoot}/dist/{projectRoot}/package-lock.json"
       ],
       "options": {
         "buildTarget": "build"
@@ -23,7 +23,7 @@
     "copy-workspace-modules": {
       "dependsOn": ["build"],
       "cache": true,
-      "outputs": ["{workspaceRoot}/dist/apps/auth/workspace_modules"],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}/workspace_modules"],
       "executor": "@nx/js:copy-workspace-modules",
       "options": {
         "buildTarget": "build"
@@ -55,7 +55,7 @@
       }
     },
     "test": {
-      "dependsOn": ["generate-types"],
+      "dependsOn": ["generate-prisma-types"],
       "options": {
         "passWithNoTests": true,
         "env": {
@@ -64,22 +64,24 @@
         }
       }
     },
-    "generate-types": {
+    "generate-prisma-types": {
       "command": "prisma generate",
       "options": {
-        "cwd": "apps/auth"
-      }
+        "cwd": "{projectRoot}",
+        "input": ["prisma/schema.prisma"]
+      },
+      "cache": true
     },
     "migrate-db": {
       "command": "prisma migrate dev",
       "options": {
-        "cwd": "apps/auth"
+        "cwd": "{projectRoot}"
       }
     },
     "prisma-studio": {
       "command": "prisma studio",
       "options": {
-        "cwd": "apps/auth"
+        "cwd": "{projectRoot}"
       }
     },
     "generate-proto": {
