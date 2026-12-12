@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common';
+import { Controller, UseGuards } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import {
   AuthServiceControllerMethods,
@@ -6,13 +6,19 @@ import {
   AuthenticateResponse,
   AuthServiceController,
 } from 'types/proto/auth';
+import { JwtAuthGuard } from './guards';
+import { UserService } from '../user/user.service';
+import { TokenPayload } from './interfaces';
 
 @Controller()
 @AuthServiceControllerMethods()
 export class AuthController implements AuthServiceController {
+  constructor(private readonly usersService: UserService) {}
+
+  @UseGuards(JwtAuthGuard)
   authenticate(
-    _request: AuthenticateRequest,
+    request: AuthenticateRequest & { user: TokenPayload },
   ): Promise<AuthenticateResponse> | Observable<AuthenticateResponse> | AuthenticateResponse {
-    return {} as any;
+    return this.usersService.getUser({ id: request.user.userId });
   }
 }

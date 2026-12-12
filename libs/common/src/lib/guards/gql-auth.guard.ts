@@ -31,7 +31,7 @@ export class GqlAuthGuard implements CanActivate, OnModuleInit {
 
     return this.authClient.authenticate({ token }).pipe(
       map((response) => {
-        this.logger.log(response);
+        this.getRequest(context).user = response;
         return !!response;
       }),
       catchError((err) => {
