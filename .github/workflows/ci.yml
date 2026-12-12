@@ -34,6 +34,8 @@ jobs:
 
       - name: Setup protoc
         uses: arduino/setup-protoc@v3
+        with:
+          version: '36.2'
 
       - run: npm ci
       - uses: nrwl/nx-set-shas@v5
@@ -41,3 +43,9 @@ jobs:
       # Prepend any command with "nx record --" to record its logs to Nx Cloud
       # - run: npx nx record -- echo Hello World
       - run: npx nx affected -t lint test build
+
+      - name: Check proto types are up to date
+        run: |
+          npx nx run @dispatcher/source:generate-proto
+          git diff --exit-code types/
+          test -z "$(git status --porcelain types/)"
