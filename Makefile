@@ -4,7 +4,7 @@ setup-ci:
 	npx nx g @nx/workspace:ci-workflow --ci=github
 
 approve-scripts:
-	npm install-scripts approve @parcel/watcher @prisma/engines nx prisma esbuild fsevents protobufjs
+	npm install-scripts approve @parcel/watcher @prisma/engines nx prisma esbuild fsevents protobufjs pulsar-client
 
 prisma-init:
 	npx prisma init --datasource-provider postgresql --output ../generated/prisma

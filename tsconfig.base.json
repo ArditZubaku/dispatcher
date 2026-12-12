@@ -21,7 +21,8 @@
     "paths": {
       "@dispatcher/common": ["./libs/common/src/index.ts"],
       "@dispatcher/common/webpack": ["./libs/common/src/lib/webpack/index.ts"],
-      "types/*": ["./types/*"]
+      "types/*": ["./types/*"],
+      "@dispatcher/pulsar": ["./libs/pulsar/src/index.ts"]
     }
   },
   "ts-node": {

@@ -30,6 +30,7 @@
     "dotenv": "^18.0.10",
     "graphql": "^16.15.0",
     "pg": "^8.23.1",
+    "pulsar-client": "^1.18.0",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.0",
     "ts-proto": "^2.24.3"
@@ -82,7 +83,9 @@
     "fsevents@2.3.3": true,
     "lefthook@2.3.2": true,
     "@apollo/protobufjs@1.2.8": true,
-    "protobufjs@7.6.6": true
+    "protobufjs@7.6.6": true,
+    "protobufjs@8.8.1": true,
+    "pulsar-client@1.18.0": true
   },
   "nx": {
     "targets": {
