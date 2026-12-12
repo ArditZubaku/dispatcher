@@ -1,4 +1,4 @@
-SERVICE=auth
+SERVICE=jobs
 
 setup-ci:
 	npx nx g @nx/workspace:ci-workflow --ci=github
@@ -38,3 +38,6 @@ up:
 
 down:
 	docker compose down -v
+
+gen-app:
+	cd ./apps && npx nx g application $(SERVICE)
