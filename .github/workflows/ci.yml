@@ -30,7 +30,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: "npm"
+          cache: 'npm'
+
+      - name: Setup protoc
+        uses: arduino/setup-protoc@v3
 
       - run: npm ci
       - uses: nrwl/nx-set-shas@v5
