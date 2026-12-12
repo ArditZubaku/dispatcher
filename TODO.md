@@ -1,0 +1,2 @@
+- [ ] npm audit should show no vulnerabilities
+- [ ] use Result type for everything
