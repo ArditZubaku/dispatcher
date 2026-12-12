@@ -11,7 +11,7 @@ import {
 @AuthServiceControllerMethods()
 export class AuthController implements AuthServiceController {
   authenticate(
-    request: AuthenticateRequest,
+    _request: AuthenticateRequest,
   ): Promise<AuthenticateResponse> | Observable<AuthenticateResponse> | AuthenticateResponse {
     return {} as any;
   }

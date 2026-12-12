@@ -1,0 +1,13 @@
+const { join } = require('node:path');
+const { plugins } = require('@dispatcher/common/webpack');
+
+module.exports = {
+  output: {
+    path: join(__dirname, '../../dist/apps/jobs'),
+    clean: true,
+    ...(process.env.NODE_ENV !== 'production' && {
+      devtoolModuleFilenameTemplate: '[absolute-resource-path]',
+    }),
+  },
+  plugins,
+};

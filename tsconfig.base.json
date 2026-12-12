@@ -3,6 +3,8 @@
   "compilerOptions": {
     "types": ["node"],
     "rootDir": ".",
+    "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
     "sourceMap": true,
     "declaration": false,
     "moduleResolution": "bundler",
@@ -18,8 +20,15 @@
     "skipDefaultLibCheck": true,
     "paths": {
       "@dispatcher/common": ["./libs/common/src/index.ts"],
+      "@dispatcher/common/webpack": ["./libs/common/src/lib/webpack/index.ts"],
       "types/*": ["./types/*"]
     }
+  },
+  "ts-node": {
+    "compilerOptions": {
+      "module": "commonjs"
+    },
+    "require": ["tsconfig-paths/register"]
   },
   "exclude": ["node_modules", "tmp"]
 }
