@@ -6,7 +6,7 @@
   "tags": [],
   "targets": {
     "build": {
-      "dependsOn": ["generate-types"]
+      "dependsOn": ["generate-proto", "generate-types"]
     },
     "prune-lockfile": {
       "dependsOn": ["build"],
@@ -81,6 +81,16 @@
       "options": {
         "cwd": "apps/auth"
       }
+    },
+    "generate-proto": {
+      "cache": true,
+      "executor": "nx:noop",
+      "dependsOn": [
+        {
+          "projects": ["@dispatcher/source"],
+          "target": "generate-proto"
+        }
+      ]
     }
   }
 }

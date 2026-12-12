@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package auth;
+
+service AuthService {
+  rpc Authenticate(AuthenticateRequest) returns (AuthenticateResponse);
+}
+
+message AuthenticateRequest {
+  string token = 1;
+}
+
+// This is basically the User but I'm making linting happy
+message AuthenticateResponse {
+  int32 id = 1;
+  string email = 2;
+}
