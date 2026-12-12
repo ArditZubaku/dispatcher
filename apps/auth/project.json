@@ -67,9 +67,10 @@
     "generate-prisma-types": {
       "command": "prisma generate",
       "options": {
-        "cwd": "{projectRoot}",
-        "input": ["prisma/schema.prisma"]
+        "cwd": "{projectRoot}"
       },
+      "inputs": ["{projectRoot}/prisma/schema.prisma", "{projectRoot}/prisma7.config.ts"],
+      "outputs": ["{projectRoot}/src/generated/prisma"],
       "cache": true
     },
     "migrate-db": {
