@@ -10,7 +10,7 @@ prisma-init:
 	npx prisma init --datasource-provider postgresql --output ../generated/prisma
 
 check-affected:
-	npx nx affected -t lint test build
+	npx nx affected -t lint test build --base=origin/main --head=HEAD
 
 generate-types:
 	npx nx generate-types $(SERVICE)

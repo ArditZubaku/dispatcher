@@ -19,6 +19,13 @@ module.exports = {
       outputHashing: 'none',
       generatePackageJson: true,
       sourceMap: true,
+      assets: [
+        {
+          glob: '*.proto',
+          input: join(__dirname, '../../proto'),
+          output: 'proto',
+        },
+      ],
     }),
   ],
 };

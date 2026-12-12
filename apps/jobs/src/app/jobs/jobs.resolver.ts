@@ -1,7 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Job } from './model';
-import { JobsService } from './JobsService';
 import { ExecuteJobInput } from './inputs/execute-job';
+import { JobsService } from './jobs.service';
 
 @Resolver()
 export class JobsResolver {
