@@ -4,7 +4,7 @@ import { DiscoveryModule } from '@golevelup/nestjs-discovery';
 import { JobsResolver } from './jobs.resolver';
 import { JobsService } from './jobs.service';
 import { ClientsModule } from '@nestjs/microservices';
-import { AUTH_SERVICE_NAME } from 'types/proto/auth';
+import { AUTH_PACKAGE_NAME } from 'types/proto/auth';
 import { GrpcConfig } from '@dispatcher/common';
 
 @Module({
@@ -13,7 +13,7 @@ import { GrpcConfig } from '@dispatcher/common';
     ClientsModule.register({
       clients: [
         {
-          name: AUTH_SERVICE_NAME,
+          name: AUTH_PACKAGE_NAME,
           ...GrpcConfig,
         },
       ],
