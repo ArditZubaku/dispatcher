@@ -12,4 +12,8 @@ export class JobsService implements OnModuleInit {
   async onModuleInit() {
     this.jobs = await this.discoveryService.providersWithMetaAtKey(JOB_METADATA_KEY);
   }
+
+  getJobs() {
+    return this.jobs.map((j) => j.meta);
+  }
 }
