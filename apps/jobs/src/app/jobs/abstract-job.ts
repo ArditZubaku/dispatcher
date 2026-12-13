@@ -1,5 +1,5 @@
 import { Producer } from 'pulsar-client';
-import { PulsarClient } from '@dispatcher/pulsar';
+import { PulsarClient, serialize } from '@dispatcher/pulsar';
 import { OnModuleInit } from '@nestjs/common';
 
 export abstract class AbstractJob<
@@ -17,7 +17,7 @@ export abstract class AbstractJob<
       throw new Error(`Producer not initialized for topic "${this.topic}"`);
     }
 
-    await this.producer.send({ data: Buffer.from(JSON.stringify(data)) });
+    await this.producer.send({ data: serialize(data) });
   }
 
   async onModuleInit() {
