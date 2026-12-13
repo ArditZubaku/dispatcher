@@ -1,10 +1,10 @@
 import { Producer } from 'pulsar-client';
 import { PulsarClient } from '@dispatcher/pulsar';
-import { OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { OnModuleInit } from '@nestjs/common';
 
-export abstract class AbstractJob<T extends object = Record<string, unknown>>
-  implements OnModuleInit, OnModuleDestroy
-{
+export abstract class AbstractJob<
+  T extends object = Record<string, unknown>,
+> implements OnModuleInit {
   private producer!: Producer;
   protected abstract readonly topic: string;
 
@@ -19,10 +19,6 @@ export abstract class AbstractJob<T extends object = Record<string, unknown>>
   }
 
   async onModuleInit() {
-    this.producer = await this.pulsarClient.createProducer({ topic: this.topic });
-  }
-
-  async onModuleDestroy() {
-    await this.producer?.close();
+    this.producer = await this.pulsarClient.newProducer(this.topic);
   }
 }
