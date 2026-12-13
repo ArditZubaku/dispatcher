@@ -28,6 +28,7 @@
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.10",
+    "fibonacci": "^1.6.12",
     "graphql": "^16.15.0",
     "graphql-type-json": "^0.3.2",
     "pg": "^8.23.1",
@@ -88,7 +89,8 @@
     "@apollo/protobufjs@1.2.8": true,
     "protobufjs@7.6.6": true,
     "protobufjs@8.8.1": true,
-    "pulsar-client@1.18.0": true
+    "pulsar-client@1.18.0": true,
+    "@swc/core@1.16.30": true
   },
   "nx": {
     "targets": {

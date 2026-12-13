@@ -1,3 +1,2 @@
-export const Jobs = {
-  Fibonnaci: 'fibonacci',
-} as const;
+export * from './jobs';
+export * from './fibonacci';
