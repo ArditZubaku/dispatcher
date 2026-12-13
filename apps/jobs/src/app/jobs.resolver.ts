@@ -18,6 +18,6 @@ export class JobsResolver {
   @UseGuards(GqlAuthGuard)
   @Mutation(() => Job)
   async executeJob(@Args('executeJobInput') input: ExecuteJobInput) {
-    return this.jobsService.executeJob(input.name);
+    return this.jobsService.executeJob(input.name, input.data);
   }
 }

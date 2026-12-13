@@ -1,5 +1,7 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsObject, IsString } from 'class-validator';
+import GraphQLJSON from 'graphql-type-json';
+import { JSONValue } from './json.type';
 
 @InputType()
 export class ExecuteJobInput {
@@ -7,4 +9,9 @@ export class ExecuteJobInput {
   @IsString()
   @IsNotEmpty()
   readonly name!: string;
+
+  @Field(() => GraphQLJSON)
+  @IsObject()
+  @IsNotEmpty()
+  readonly data!: JSONValue;
 }
