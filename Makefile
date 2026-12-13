@@ -23,9 +23,9 @@ prisma-studio:
 
 run:
 	npx nx serve $(SERVICE)
-	
+
 run-all:
-	npx nx run-many -t serve -p auth jobs
+	npx nx run-many -t serve -p auth jobs executor
 
 build:
 	npx nx build $(SERVICE)

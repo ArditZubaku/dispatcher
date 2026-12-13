@@ -1,0 +1,16 @@
+{
+  "name": "executor-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["executor"],
+  "projectType": "application",
+  "targets": {
+    "e2e": {
+      "command": "jest --passWithNoTests",
+      "options": {
+        "cwd": "apps/executor-e2e"
+      },
+      "outputs": ["{workspaceRoot}/coverage/{e2eProjectRoot}"],
+      "dependsOn": ["executor:build", "executor:serve"]
+    }
+  }
+}
