@@ -1,5 +1,5 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { Job } from './model';
+import { Job } from './jobs/model';
 import { ExecuteJobInput } from './inputs/execute-job';
 import { JobsService } from './jobs.service';
 import { UseGuards } from '@nestjs/common';
@@ -15,6 +15,7 @@ export class JobsResolver {
     return this.jobsService.getJobs();
   }
 
+  @UseGuards(GqlAuthGuard)
   @Mutation(() => Job)
   async executeJob(@Args('executeJobInput') input: ExecuteJobInput) {
     return this.jobsService.executeJob(input.name);

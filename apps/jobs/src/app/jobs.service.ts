@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
 import { DiscoveredClassWithMeta, DiscoveryService } from '@golevelup/nestjs-discovery';
-import { JOB_METADATA_KEY } from '../decorators';
-import { AbstractJob } from './abstract-job';
-import { JobMetadata } from '../interfaces';
+import { JOB_METADATA_KEY } from './decorators';
+import { AbstractJob } from './jobs/abstract-job';
+import { JobMetadata } from './interfaces';
 
 @Injectable()
 export class JobsService implements OnModuleInit {
@@ -24,7 +24,7 @@ export class JobsService implements OnModuleInit {
       throw new BadRequestException(`Job ${name} does not exist.`);
     }
 
-    await (job.discoveredClass.instance as AbstractJob).execute();
+    await (job.discoveredClass.instance as AbstractJob).execute({});
 
     return job.meta;
   }
