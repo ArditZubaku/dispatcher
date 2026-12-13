@@ -1,4 +1,4 @@
-import { PulsarClient } from '@dispatcher/pulsar';
+import { Jobs, PulsarClient } from '@dispatcher/pulsar';
 import { Job } from '../../decorators';
 import { AbstractJob } from '../abstract-job';
 import { Data } from './data.interface';
@@ -8,9 +8,7 @@ import { Data } from './data.interface';
   description: 'Generates a fibonacci sequence and stores it in the database.',
 })
 export class Fibonacci extends AbstractJob<Data> {
-  protected readonly topic: string = 'fibonacci';
-
   constructor(pulsarClient: PulsarClient) {
-    super(pulsarClient);
+    super(pulsarClient, Jobs.Fibonnaci);
   }
 }

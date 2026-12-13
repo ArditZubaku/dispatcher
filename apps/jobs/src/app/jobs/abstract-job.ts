@@ -6,9 +6,11 @@ export abstract class AbstractJob<
   T extends object = Record<string, unknown>,
 > implements OnModuleInit {
   private producer!: Producer;
-  protected abstract readonly topic: string;
 
-  constructor(private readonly pulsarClient: PulsarClient) {}
+  constructor(
+    private readonly pulsarClient: PulsarClient,
+    private readonly topic: string,
+  ) {}
 
   async execute(data: T) {
     if (!this.producer) {
