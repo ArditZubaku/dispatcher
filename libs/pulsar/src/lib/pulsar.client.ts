@@ -10,13 +10,7 @@ export class PulsarClient extends Client implements OnModuleDestroy {
     });
   }
 
-  onModuleDestroy() {
-    throw new Error('Method not implemented.');
-  }
-
-  async newProducer(topic: string) {
-    return this.createProducer({
-      topic,
-    });
+  async onModuleDestroy() {
+    await this.close();
   }
 }
