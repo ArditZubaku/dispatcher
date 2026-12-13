@@ -47,6 +47,8 @@
     "@nx/web": "24.1.1",
     "@nx/webpack": "24.1.1",
     "@nx/workspace": "24.1.1",
+    "@swc-node/register": "^1.12.1",
+    "@swc/core": "^1.16.30",
     "@swc/helpers": "~0.5.18",
     "@types/bcryptjs": "^2.4.6",
     "@types/cookie-parser": "^1.4.10",
