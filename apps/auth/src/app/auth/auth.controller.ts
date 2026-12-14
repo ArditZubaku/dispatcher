@@ -1,14 +1,14 @@
 import { Controller, UseGuards } from '@nestjs/common';
 import { Observable } from 'rxjs';
-import {
-  AuthServiceControllerMethods,
-  AuthenticateRequest,
-  AuthenticateResponse,
-  AuthServiceController,
-} from 'types/proto/auth';
 import { JwtAuthGuard } from './guards';
 import { UserService } from '../user/user.service';
 import { TokenPayload } from './interfaces';
+import {
+  AuthenticateRequest,
+  AuthenticateResponse,
+  AuthServiceController,
+  AuthServiceControllerMethods,
+} from '@dispatcher/grpc';
 
 @Controller()
 @AuthServiceControllerMethods()
