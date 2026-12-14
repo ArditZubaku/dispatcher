@@ -27,6 +27,9 @@ run:
 run-all:
 	npx nx run-many -t serve -p auth jobs executor
 
+run-script:
+	node ./scripts/gen-fibonacci.mjs
+
 build:
 	npx nx build $(SERVICE)
 
