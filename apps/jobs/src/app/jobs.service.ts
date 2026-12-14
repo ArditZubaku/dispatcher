@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   OnModuleInit,
 } from '@nestjs/common';
 import { DiscoveredClassWithMeta, DiscoveryService } from '@golevelup/nestjs-discovery';
@@ -12,6 +13,7 @@ import { JSONValue } from './inputs/json.type';
 
 @Injectable()
 export class JobsService implements OnModuleInit {
+  private readonly logger = new Logger(JobsService.name);
   private jobs: DiscoveredClassWithMeta<JobMetadata>[] = [];
 
   constructor(private readonly discoveryService: DiscoveryService) {}
@@ -31,6 +33,7 @@ export class JobsService implements OnModuleInit {
     }
 
     if (!(job.discoveredClass.instance instanceof AbstractJob)) {
+      this.logger.error('Job is not an instance of AbstractJob');
       throw new InternalServerErrorException('Job is not an instance of AbstractJob');
     }
 
