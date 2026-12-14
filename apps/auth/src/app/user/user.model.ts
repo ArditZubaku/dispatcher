@@ -1,4 +1,4 @@
-import { AbstractModel } from '@dispatcher/common';
+import { AbstractModel } from '@dispatcher/graphql';
 import { Field, ObjectType } from '@nestjs/graphql';
 
 @ObjectType()

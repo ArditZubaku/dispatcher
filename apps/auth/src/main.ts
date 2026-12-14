@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
-import { GrpcConfig, setupBootstrap } from '@dispatcher/common';
+import { setupBootstrap } from '@dispatcher/nestjs';
+import { GrpcConfig } from '@dispatcher/grpc';
 import { GrpcOptions } from '@nestjs/microservices';
 
 async function bootstrap() {

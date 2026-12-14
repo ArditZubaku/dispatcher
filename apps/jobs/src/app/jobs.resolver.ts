@@ -3,7 +3,7 @@ import { Job } from './jobs/model';
 import { ExecuteJobInput } from './inputs/execute-job';
 import { JobsService } from './jobs.service';
 import { UseGuards } from '@nestjs/common';
-import { GqlAuthGuard } from '@dispatcher/common';
+import { GqlAuthGuard } from '@dispatcher/graphql';
 
 @Resolver()
 export class JobsResolver {

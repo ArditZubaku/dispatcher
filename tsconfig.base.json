@@ -19,15 +19,20 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "paths": {
-      "@dispatcher/common": ["./libs/common/src/index.ts"],
-      "@dispatcher/common/webpack": ["./libs/common/src/lib/webpack/index.ts"],
       "types/*": ["./types/*"],
-      "@dispatcher/pulsar": ["./libs/pulsar/src/index.ts"]
+      "@dispatcher/pulsar": ["./libs/pulsar/src/index.ts"],
+      "@dispatcher/grpc": ["./libs/grpc/src/index.ts"],
+      "@dispatcher/prisma": ["./libs/prisma/src/index.ts"],
+      "@dispatcher/graphql": ["./libs/graphql/src/index.ts"],
+      "@dispatcher/nestjs": ["./libs/nestjs/src/index.ts"],
+      "@dispatcher/webpack": ["./libs/webpack/src/index.ts"]
     }
   },
   "ts-node": {
     "compilerOptions": {
-      "module": "commonjs"
+      "module": "commonjs",
+      "allowImportingTsExtensions": true,
+      "noEmit": true
     },
     "require": ["tsconfig-paths/register"]
   },

@@ -1,4 +1,4 @@
-import { GQLContext } from '@dispatcher/common';
+import { GQLContext } from '@dispatcher/graphql';
 import { ExecutionContext } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { AuthGuard } from '@nestjs/passport';

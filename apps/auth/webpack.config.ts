@@ -1,5 +1,5 @@
 const { join } = require('node:path');
-const { plugins } = require('@dispatcher/common/webpack');
+const { plugins } = require('@dispatcher/webpack');
 
 module.exports = {
   output: {

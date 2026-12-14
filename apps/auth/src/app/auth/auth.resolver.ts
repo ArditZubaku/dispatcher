@@ -1,7 +1,7 @@
 import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
 import { User } from '../user/user.model';
 import { LoginInput } from './inputs';
-import { GQLContext } from '@dispatcher/common';
+import { GQLContext } from '@dispatcher/graphql';
 import { AuthService } from './auth.service';
 
 @Resolver()

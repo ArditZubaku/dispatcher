@@ -1,13 +1,12 @@
 {
-  "name": "common",
+  "name": "graphql",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/common/src",
+  "sourceRoot": "libs/graphql/src",
   "projectType": "library",
   "tags": [],
   "targets": {
     "test": {
       "options": {
-        "passWithNoTests": true,
         "env": {
           "...": true,
           "NODE_OPTIONS": "--experimental-vm-modules"

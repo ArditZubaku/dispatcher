@@ -1,6 +1,6 @@
 import { GraphQLModule } from '@nestjs/graphql';
-import { GQLContext } from './context.interface';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { GQLContext } from './context.interface';
 
 export function GraphQLModuleConfig(isProduction = false) {
   return GraphQLModule.forRoot<ApolloDriverConfig>({

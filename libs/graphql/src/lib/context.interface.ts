@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
-import {} from 'passport';
 
 export interface GQLContext {
-  req: Request;
+  req: Request & { user?: unknown };
   res: Response;
 }

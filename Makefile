@@ -1,4 +1,5 @@
 SERVICE=jobs
+LIB=grpc
 
 setup-ci:
 	npx nx g @nx/workspace:ci-workflow --ci=github
@@ -26,13 +27,13 @@ run:
 
 run-all:
 	npx nx run-many -t serve -p auth jobs executor
-	
+
 build-all:
 	npx nx run-many -t build -p auth jobs executor
-	
+
 lint-all:
 	npx nx run-many -t build -p auth jobs executor
-	
+
 test-all:
 	npx nx run-many -t build -p auth jobs executor
 
@@ -56,6 +57,9 @@ down:
 
 gen-app:
 	cd ./apps && npx nx g application $(SERVICE)
+
+gen-lib:
+	cd ./libs && npx nx g lib $(LIB)
 
 gen-proto:
 	npx nx generate-proto $(SERVICE)
