@@ -50,3 +50,6 @@ gen-app:
 
 gen-proto:
 	npx nx generate-proto $(SERVICE)
+
+remove-app:
+	npx nx generate @nx/workspace:remove --projectName=$(SERVICE) --no-interactive
