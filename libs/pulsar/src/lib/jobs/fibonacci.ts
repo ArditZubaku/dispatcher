@@ -1,3 +1,7 @@
-export interface FibonacciData {
-  iterations: number;
+import { IsNotEmpty, IsNumber } from 'class-validator';
+
+export class FibonacciData {
+  @IsNumber()
+  @IsNotEmpty()
+  readonly iterations!: number;
 }
