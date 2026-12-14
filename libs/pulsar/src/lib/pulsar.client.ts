@@ -14,7 +14,7 @@ export class PulsarClient extends Client implements OnModuleDestroy {
   }
 
   async newProducer(topic: string) {
-    const producer = await this.createProducer({ topic: topic });
+    const producer = await this.createProducer({ topic: topic, batchingEnabled: true });
     this.producers.push(producer);
     return producer;
   }

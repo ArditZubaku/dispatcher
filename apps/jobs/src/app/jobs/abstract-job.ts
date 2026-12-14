@@ -22,7 +22,14 @@ export abstract class AbstractJob<
 
     await this.validateData(data);
 
-    await this.producer.send({ data: serialize(data) });
+    if (Array.isArray(data)) {
+      for (const msg of data) {
+        await this.send(msg);
+      }
+      return;
+    }
+
+    await this.send(data);
   }
 
   async onModuleInit() {
@@ -35,5 +42,9 @@ export abstract class AbstractJob<
     if (errors.length) {
       throw new BadRequestException(`Job data is invalid: ${JSON.stringify(errors)}`);
     }
+  }
+
+  private async send(data: T) {
+    await this.producer.send({ data: serialize(data) });
   }
 }
