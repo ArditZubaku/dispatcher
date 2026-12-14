@@ -37,10 +37,5 @@
         "targetName": "test"
       }
     }
-  ],
-  "targetDefaults": {
-    "build": {
-      "inputs": ["{projectRoot}/**/*", "{workspaceRoot}/lib/**/*", "{workspaceRoot}/proto/*"]
-    }
-  }
+  ]
 }

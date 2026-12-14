@@ -7,9 +7,6 @@
     "apps/*",
     "libs/*"
   ],
-  "scripts": {
-    "generate-proto": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto --ts_proto_out=./types ./proto/*.proto --ts_proto_opt=nestJs=true"
-  },
   "dependencies": {
     "@nestjs/common": "^12.0.0",
     "@nestjs/config": "^12.1.1",
@@ -68,18 +65,5 @@
     "protobufjs@8.8.1": true,
     "pulsar-client@1.18.0": true,
     "@swc/core@1.16.30": true
-  },
-  "nx": {
-    "targets": {
-      "generate-proto": {
-        "cache": true,
-        "inputs": [
-          "{workspaceRoot}/proto/*.proto"
-        ],
-        "outputs": [
-          "{workspaceRoot}/types"
-        ]
-      }
-    }
   }
 }
