@@ -1,12 +1,13 @@
 import { Producer } from 'pulsar-client';
 import { PulsarClient, serialize } from '@dispatcher/pulsar';
-import { BadRequestException, OnModuleInit } from '@nestjs/common';
+import { BadRequestException, Logger, OnModuleInit } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
-import { validate } from 'class-validator';
+import { ValidationError, validateSync } from 'class-validator';
 
 export abstract class AbstractJob<
   T extends object = Record<string, unknown>,
 > implements OnModuleInit {
+  private readonly logger = new Logger(AbstractJob.name);
   private producer!: Producer;
   protected abstract messageClass: new () => T;
 
@@ -15,33 +16,50 @@ export abstract class AbstractJob<
     private readonly topic: string,
   ) {}
 
-  async execute(data: T) {
+  async execute(data: T | T[]) {
     if (!this.producer) {
       throw new Error(`Producer not initialized for topic "${this.topic}"`);
     }
 
-    await this.validateData(data);
+    const items = this.validateData(data);
 
-    if (Array.isArray(data)) {
-      for (const msg of data) {
-        await this.send(msg);
-      }
-      return;
-    }
+    await Promise.allSettled(items.map((msg) => this.send(msg)));
 
-    await this.send(data);
+    this.logger.log(`Dispatched ${items.length} message(s) to topic "${this.topic}"`);
   }
 
   async onModuleInit() {
     this.producer = await this.pulsarClient.newProducer(this.topic);
   }
 
-  private async validateData(data: T) {
-    const errors = await validate(plainToInstance(this.messageClass, data));
+  private validateData(data: T | T[]): T[] {
+    const items = Array.isArray(data) ? data : [data];
 
-    if (errors.length) {
-      throw new BadRequestException(`Job data is invalid: ${JSON.stringify(errors)}`);
+    if (!items.length) {
+      throw new BadRequestException('Job data cannot be empty.');
     }
+
+    return items.map((item) => {
+      const instance = plainToInstance(this.messageClass, item);
+      const errors = validateSync(instance, { whitelist: true });
+
+      if (errors.length) {
+        const formatted = this.formatErrors(errors);
+        this.logger.error(
+          `Job data is invalid - ${JSON.stringify(formatted)}\nDATA-> ${JSON.stringify(item)}`,
+        );
+        throw new BadRequestException(`Job data is invalid: ${JSON.stringify(formatted)}`);
+      }
+
+      return instance;
+    });
+  }
+
+  private formatErrors(errors: ValidationError[]) {
+    return errors.map(({ property, constraints }) => ({
+      property,
+      constraints,
+    }));
   }
 
   private async send(data: T) {
