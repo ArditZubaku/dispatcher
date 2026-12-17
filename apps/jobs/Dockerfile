@@ -14,6 +14,7 @@ COPY libs/graphql ./libs/graphql
 COPY libs/nestjs ./libs/nestjs
 COPY libs/grpc ./libs/grpc
 COPY libs/pulsar ./libs/pulsar
+COPY libs/prisma ./libs/prisma
 COPY libs/webpack ./libs/webpack
 
 RUN npm install
@@ -31,9 +32,10 @@ COPY --from=builder /workspace/apps/jobs/package.json ./apps/jobs/package.json
 COPY --from=builder /workspace/libs/graphql/package.json ./libs/graphql/package.json
 COPY --from=builder /workspace/libs/grpc/package.json ./libs/grpc/package.json
 COPY --from=builder /workspace/libs/pulsar/package.json ./libs/pulsar/package.json
+COPY --from=builder /workspace/libs/prisma/package.json ./libs/prisma/package.json
 COPY --from=builder /workspace/package-lock.json ./
 
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
 COPY --from=builder /workspace/dist ./dist
 
