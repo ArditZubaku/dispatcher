@@ -17,7 +17,7 @@ export const plugins = (type: 'app' | 'lib', assets: boolean = false) => [
       ? [
           {
             glob: '*.proto',
-            input: join(workspaceRoot, 'proto'),
+            input: join(workspaceRoot, 'libs/grpc/src/lib/proto'),
             output: 'proto',
           },
         ]
