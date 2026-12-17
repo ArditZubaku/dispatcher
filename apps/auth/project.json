@@ -90,7 +90,7 @@
       "executor": "nx:noop",
       "dependsOn": [
         {
-          "projects": ["@dispatcher/source"],
+          "projects": ["grpc"],
           "target": "generate-proto"
         }
       ]
