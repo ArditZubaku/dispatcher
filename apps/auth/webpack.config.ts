@@ -9,5 +9,5 @@ module.exports = {
       devtoolModuleFilenameTemplate: '[absolute-resource-path]',
     }),
   },
-  plugins,
+  plugins: plugins('app', true),
 };
