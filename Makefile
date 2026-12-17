@@ -75,3 +75,9 @@ gen-proto:
 
 remove-app:
 	npx nx generate @nx/workspace:remove --projectName=$(SERVICE) --no-interactive
+
+docker-build:
+	docker build -t $(SERVICE) -f apps/jobs/Dockerfile .
+
+docker-run:
+	docker run --env-file apps/$(SERVICE)/.env $(SERVICE)
