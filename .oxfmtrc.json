@@ -1,4 +1,4 @@
 {
   "singleQuote": true,
-  "ignorePatterns": ["types/**"]
+  "ignorePatterns": ["libs/grpc/src/lib/types/**"]
 }
