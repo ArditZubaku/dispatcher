@@ -29,13 +29,22 @@ run-all:
 	npx nx run-many -t serve -p auth jobs executor
 
 build-all:
-	npx nx run-many -t build -p auth jobs executor
+	npx nx run-many -t build
 
 lint-all:
-	npx nx run-many -t build -p auth jobs executor
+	npx nx run-many -t lint
 
 test-all:
-	npx nx run-many -t build -p auth jobs executor
+	npx nx run-many -t test
+
+install-all:
+	@for pkg in apps/*/package.json libs/*/package.json; do \
+		if [ -f "$$pkg" ]; then \
+			dir=$$(dirname "$$pkg"); \
+			echo "Installing dependencies in $$dir..."; \
+			(cd "$$dir" && npm install) || exit 1; \
+		fi; \
+	done
 
 run-script:
 	node ./scripts/gen-fibonacci.mjs
