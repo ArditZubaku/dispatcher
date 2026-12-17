@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from './prisma/prisma.module';
+import { PrismaModule } from '@dispatcher/prisma';
+import { PrismaService } from './prisma/prisma.service';
 import { ConfigModule } from '@nestjs/config';
 import { AppResolver } from './app.resolver';
 import { UserModule } from './user/user.module';
@@ -8,7 +9,7 @@ import { GraphQLModuleConfig } from '@dispatcher/graphql';
 
 @Module({
   imports: [
-    PrismaModule,
+    PrismaModule.forRoot(PrismaService),
     ConfigModule.forRoot({ isGlobal: true }),
     GraphQLModuleConfig(),
     UserModule,
