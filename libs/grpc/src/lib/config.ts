@@ -1,5 +1,5 @@
 import { GrpcOptions, Transport } from '@nestjs/microservices';
-import { AUTH_PACKAGE_NAME } from '@dispatcher/grpc';
+import { AUTH_PACKAGE_NAME } from './types/proto/auth';
 import { join } from 'node:path';
 
 const baseDir = typeof __dirname !== 'undefined' ? __dirname : process.cwd();
