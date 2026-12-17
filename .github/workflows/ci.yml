@@ -38,19 +38,14 @@ jobs:
           version: '36.2'
 
       - run: npm ci
-      - uses: nrwl/nx-set-shas@v5
-        if: ${{ !env.ACT }}
+      - run: make install-all
 
-      - name: Set Nx base SHA for local act runs
-        if: ${{ env.ACT && env.NX_BASE == '' }}
-        run: echo "NX_BASE=$(git rev-parse HEAD~1 2>/dev/null || git rev-parse HEAD)" >> "$GITHUB_ENV"
-
-      # Prepend any command with "nx record --" to record its logs to Nx Cloud
-      # - run: npx nx record -- echo Hello World
-      - run: npx nx affected -t lint test build
+      - run: make lint-all
+      - run: make test-all
+      - run: make build-all
 
       - name: Check proto types are up to date
         run: |
-          npx nx run @dispatcher/source:generate-proto
-          git diff --exit-code types/
-          test -z "$(git status --porcelain types/)"
+          npx nx run grpc:generate-proto
+          git diff --exit-code libs/grpc/src/lib/types/
+          test -z "$(git status --porcelain libs/grpc/src/lib/types/)"
