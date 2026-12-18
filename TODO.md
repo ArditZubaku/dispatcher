@@ -1,2 +1,4 @@
 - [ ] npm audit should show no vulnerabilities
 - [ ] use Result type for everything
+- [ ] add Sentry tracing to this
+  - [ ] then try Rustrak
