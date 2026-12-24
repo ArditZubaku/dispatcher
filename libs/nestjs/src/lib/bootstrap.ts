@@ -1,6 +1,7 @@
-import { INestApplication, Logger, ValidationPipe } from '@nestjs/common';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import cookieParser from 'cookie-parser';
+import { Logger } from 'nestjs-pino';
 
 export async function setupBootstrap(app: INestApplication) {
   const globalPrefix = 'api';
@@ -9,6 +10,9 @@ export async function setupBootstrap(app: INestApplication) {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
   app.setGlobalPrefix(globalPrefix);
   app.use(cookieParser());
+
+  const logger = app.get(Logger);
+  app.useLogger(logger);
 
   const cfgService = app.get(ConfigService);
   const port = cfgService.getOrThrow('PORT');
@@ -26,5 +30,6 @@ export async function setupBootstrap(app: INestApplication) {
       // @nx/js isn't installed
     }
   }
-  Logger.log(`🚀 Application is running on: http://localhost:${port}/${globalPrefix}`);
+
+  logger.log(`🚀 Application is running on: http://localhost:${port}/${globalPrefix}`);
 }
