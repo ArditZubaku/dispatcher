@@ -35,7 +35,7 @@ jobs:
       - name: Setup protoc
         uses: arduino/setup-protoc@v3
         with:
-          version: '36.2'
+          version: '37.0'
 
       - run: npm ci
       - run: make install-all
@@ -49,3 +49,27 @@ jobs:
           npx nx run grpc:generate-proto
           git diff --exit-code libs/grpc/src/lib/types/
           test -z "$(git status --porcelain libs/grpc/src/lib/types/)"
+
+      # GitHub's hosted runners preinstall the AWS CLI; act's image does not
+      - name: Ensure AWS CLI
+        run: |
+          if ! command -v aws >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y awscli
+          fi
+
+      # Floci emulates AWS locally, so no real AWS credentials are needed
+      - name: Start Floci
+        run: make floci-up
+
+      - name: Build and push all images to Floci ECR
+        run: make floci-ecr-push-all ECR_REGISTRY=localhost:4566/000000000000/us-east-1
+
+      - name: Verify pushed images
+        run: |
+          for svc in auth jobs executor; do
+            make floci-ecr-images SERVICE=$svc | tee /dev/stderr | grep -q '"imageTag": "latest"'
+          done
+
+      - name: Floci logs
+        if: failure()
+        run: docker logs floci
