@@ -1,4 +1,4 @@
-import { Controller, UseGuards } from '@nestjs/common';
+import { Controller, UseGuards, UseInterceptors } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { JwtAuthGuard } from './guards';
 import { UserService } from '../user/user.service';
@@ -8,10 +8,12 @@ import {
   AuthenticateResponse,
   AuthServiceController,
   AuthServiceControllerMethods,
+  GrpcLoggingInterceptor,
 } from '@dispatcher/grpc';
 
 @Controller()
 @AuthServiceControllerMethods()
+@UseInterceptors(GrpcLoggingInterceptor)
 export class AuthController implements AuthServiceController {
   constructor(private readonly usersService: UserService) {}
 
