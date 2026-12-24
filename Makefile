@@ -210,3 +210,6 @@ floci-ecr-images:
 floci-ecr-gc:
 	curl -sf -X POST $(FLOCI_ENDPOINT)/_floci/ecr/gc
 
+
+setup-minikube:
+	@minikube status --format='{{.Host}}' 2>/dev/null | grep -q Running || minikube start --memory 4096 --cpus 2
