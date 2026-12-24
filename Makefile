@@ -212,9 +212,21 @@ floci-ecr-gc:
 
 
 setup-minikube:
+	@minikube status --format='{{.Host}}' 2>/dev/null | grep -q Running || minikube start --memory 4096 --cpus 2 --insecure-registry="$(ECR_REGISTRY)"
 	@ECR_HOST=$(firstword $(subst :, ,$(ECR_REGISTRY))); \
 	minikube ssh "HOST_IP=\$$(getent hosts host.minikube.internal | awk '{print \$$1}'); \
 		grep -q '$$ECR_HOST' /etc/hosts || echo \"\$$HOST_IP $$ECR_HOST\" | sudo tee -a /etc/hosts >/dev/null; \
 		sudo mkdir -p /etc/containerd/certs.d/$(ECR_REGISTRY); \
 		printf 'server = \"http://$(ECR_REGISTRY)\"\n\n[host.\"http://$(ECR_REGISTRY)\"]\n  capabilities = [\"pull\", \"resolve\"]\n  skip_verify = true\n' | sudo tee /etc/containerd/certs.d/$(ECR_REGISTRY)/hosts.toml >/dev/null"
 
+install-helm: floci-up floci-ecr-push setup-minikube
+	helm upgrade --install dispatcher ./helm/dispatcher -n dispatcher --create-namespace
+
+uninstall-helm:
+	helm uninstall dispatcher --namespace dispatcher
+
+upgrade-helm:
+	helm upgrade dispatcher ./helm/dispatcher --namespace dispatcher
+
+rollback-helm:
+	helm rollback dispatcher --namespace dispatcher
