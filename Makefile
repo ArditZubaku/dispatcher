@@ -102,3 +102,111 @@ docker-run-all:
 		docker run --rm --env-file apps/$$svc/.env $$svc & \
 	done; \
 	wait
+
+run-ci:
+	act --container-architecture linux/arm64
+
+### FLOCI DOCKER REGISTRY ###
+FLOCI_IMAGE ?= floci/floci:latest
+FLOCI_CONTAINER ?= floci
+FLOCI_NETWORK ?= floci-net
+FLOCI_PORT ?= 4566
+FLOCI_ENDPOINT ?= http://localhost:$(FLOCI_PORT)
+FLOCI_DATA_VOLUME ?= floci-data
+
+AWS_REGION ?= us-east-1
+AWS_ACCOUNT_ID ?= 000000000000
+AWS_ACCESS_KEY_ID ?= test
+AWS_SECRET_ACCESS_KEY ?= test
+
+ECR_REGISTRY ?= $(AWS_ACCOUNT_ID).dkr.ecr.$(AWS_REGION).localhost:$(FLOCI_PORT)
+SERVICE ?= jobs
+SERVICES ?= auth jobs executor
+TAG ?= latest
+
+FLOCI_AWS := AWS_ACCESS_KEY_ID=$(AWS_ACCESS_KEY_ID) \
+	AWS_SECRET_ACCESS_KEY=$(AWS_SECRET_ACCESS_KEY) \
+	AWS_DEFAULT_REGION=$(AWS_REGION) \
+	aws --endpoint-url $(FLOCI_ENDPOINT)
+
+.PHONY: floci-up floci-down floci-logs \
+	floci-ecr-login floci-ecr-create-repo floci-ecr-create-repos \
+	floci-ecr-push floci-ecr-push-all \
+	floci-ecr-repos floci-ecr-images floci-ecr-gc
+
+floci-up:
+	@docker network inspect $(FLOCI_NETWORK) >/dev/null 2>&1 || docker network create $(FLOCI_NETWORK)
+	@if docker ps -a --format '{{.Names}}' | grep -qx '$(FLOCI_CONTAINER)'; then \
+		docker start $(FLOCI_CONTAINER); \
+	else \
+		docker run -d \
+			--name $(FLOCI_CONTAINER) \
+			--network $(FLOCI_NETWORK) \
+			-p $(FLOCI_PORT):4566 \
+			-e FLOCI_SERVICES_ECR_DOCKER_NETWORK=$(FLOCI_NETWORK) \
+			-v $(FLOCI_DATA_VOLUME):/app/data \
+			-v /var/run/docker.sock:/var/run/docker.sock \
+			$(FLOCI_IMAGE); \
+	fi
+	@for i in $$(seq 1 30); do \
+		curl -sf $(FLOCI_ENDPOINT)/ >/dev/null 2>&1 && break; \
+		sleep 1; \
+	done
+	@$(FLOCI_AWS) ecr create-repository --repository-name floci-reconcile-probe >/dev/null 2>&1 || true
+	@$(FLOCI_AWS) ecr delete-repository --repository-name floci-reconcile-probe --force >/dev/null 2>&1 || true
+
+floci-down:
+	-@docker rm -f $(FLOCI_CONTAINER) >/dev/null 2>&1 || true
+	@ids=$$(docker ps -aq --filter 'name=ecr-registry'); \
+	if [ -n "$$ids" ]; then docker rm -f $$ids >/dev/null 2>&1 || true; fi
+
+floci-logs:
+	docker logs -f $(FLOCI_CONTAINER)
+
+floci-ecr-login:
+	$(FLOCI_AWS) ecr get-login-password \
+		| docker login --username AWS --password-stdin $(firstword $(subst /, ,$(ECR_REGISTRY)))
+
+floci-ecr-create-repo:
+	@$(FLOCI_AWS) ecr describe-repositories --repository-names $(SERVICE) >/dev/null 2>&1 \
+		|| $(FLOCI_AWS) ecr create-repository --repository-name $(SERVICE) >/dev/null 2>&1 \
+		|| $(FLOCI_AWS) ecr describe-repositories --repository-names $(SERVICE) >/dev/null
+
+floci-ecr-create-repos:
+	@for svc in $(SERVICES); do \
+		$(MAKE) floci-ecr-create-repo SERVICE=$$svc || exit 1; \
+	done
+
+floci-ecr-push: floci-ecr-create-repo floci-ecr-login
+	docker build -t $(SERVICE):$(TAG) -f apps/$(SERVICE)/Dockerfile .
+	docker tag $(SERVICE):$(TAG) $(ECR_REGISTRY)/$(SERVICE):$(TAG)
+	docker push $(ECR_REGISTRY)/$(SERVICE):$(TAG)
+
+floci-ecr-push-all: floci-ecr-create-repos floci-ecr-login
+	@pids=""; \
+	for svc in $(SERVICES); do \
+		{ \
+			docker build -t $$svc:$(TAG) -f apps/$$svc/Dockerfile . && \
+			docker tag $$svc:$(TAG) $(ECR_REGISTRY)/$$svc:$(TAG) && \
+			docker push $(ECR_REGISTRY)/$$svc:$(TAG); \
+		} & \
+		pids="$$pids $$!"; \
+	done; \
+	status=0; \
+	for pid in $$pids; do \
+		wait $$pid || status=1; \
+	done; \
+	exit $$status
+
+floci-ecr-repos:
+	$(FLOCI_AWS) ecr describe-repositories
+
+floci-ecr-images:
+	@$(FLOCI_AWS) ecr list-images --repository-name $(SERVICE) \
+		|| { $(FLOCI_AWS) ecr create-repository --repository-name floci-reconcile-probe >/dev/null 2>&1; \
+			$(FLOCI_AWS) ecr delete-repository --repository-name floci-reconcile-probe --force >/dev/null 2>&1; \
+			$(FLOCI_AWS) ecr list-images --repository-name $(SERVICE); }
+
+floci-ecr-gc:
+	curl -sf -X POST $(FLOCI_ENDPOINT)/_floci/ecr/gc
+
