@@ -1,10 +1,12 @@
 pre-commit:
   jobs:
     - name: nx-lint
-      run: npx nx affected:lint --fix --files
+      glob: '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json}'
+      run: printf '%s\n' {staged_files} | ./node_modules/.bin/nx affected -t lint --fix --stdin
       stage_fixed: true
     - name: nx-format
-      run: npx nx format:write
+      glob: '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json}'
+      run: printf '%s\n' {staged_files} | ./node_modules/.bin/nx format:write --stdin
       stage_fixed: true
 
 # EXAMPLE USAGE:
