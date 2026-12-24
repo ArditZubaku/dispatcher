@@ -1,0 +1,8 @@
+global:
+  imagePullPolicy: Always
+
+jobs:
+  enabled: true
+  replicas: 1
+  image: 000000000000.dkr.ecr.us-east-1.localhost:4566/jobs:latest
+  port: 3001
