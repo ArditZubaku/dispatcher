@@ -5,7 +5,7 @@ import { CreateUserInput } from './inputs';
 import { UseGuards } from '@nestjs/common';
 import { GqlJwtAuthGuard } from '../auth/guards';
 import { CurrentUser } from '../auth/current-user.decorator';
-import { TokenPayload } from '../auth/interfaces';
+import type { TokenPayload } from '../auth/interfaces';
 
 @Resolver(() => User)
 export class UserResolver {
