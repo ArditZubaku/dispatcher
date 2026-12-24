@@ -80,10 +80,17 @@ docker-build:
 	docker build -t $(SERVICE) -f apps/$(SERVICE)/Dockerfile .
 
 docker-build-all:
-	@for svc in auth jobs executor; do \
+	@pids=""; \
+	for svc in auth jobs executor; do \
 		echo "Building $$svc..."; \
-		docker build -t $$svc -f apps/$$svc/Dockerfile . || exit 1; \
-	done
+		docker build -t $$svc -f apps/$$svc/Dockerfile . & \
+		pids="$$pids $$!"; \
+	done; \
+	status=0; \
+	for pid in $$pids; do \
+		wait $$pid || status=1; \
+	done; \
+	exit $$status
 
 docker-run:
 	docker run --env-file apps/$(SERVICE)/.env $(SERVICE)
