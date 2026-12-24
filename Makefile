@@ -79,5 +79,19 @@ remove-app:
 docker-build:
 	docker build -t $(SERVICE) -f apps/$(SERVICE)/Dockerfile .
 
+docker-build-all:
+	@for svc in auth jobs executor; do \
+		echo "Building $$svc..."; \
+		docker build -t $$svc -f apps/$$svc/Dockerfile . || exit 1; \
+	done
+
 docker-run:
 	docker run --env-file apps/$(SERVICE)/.env $(SERVICE)
+
+docker-run-all:
+	@trap 'kill 0' INT TERM; \
+	for svc in auth jobs executor; do \
+		echo "Running $$svc..."; \
+		docker run --rm --env-file apps/$$svc/.env $$svc & \
+	done; \
+	wait
