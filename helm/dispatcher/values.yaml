@@ -8,18 +8,22 @@ jobs:
   port: 3001
 
 pulsar:
-  namespace: pulsar
-  namespaceCreate: true
-  zookeeper:
-    replicaCount: 1
-    podMonitor:
-      enabled: false
   broker:
     replicaCount: 1
     podMonitor:
       enabled: false
+    configData:
+      managedLedgerDefaultEnsembleSize: "1"
+      managedLedgerDefaultWriteQuorum: "1"
+      managedLedgerDefaultAckQuorum: "1"
   bookkeeper:
-    replicaCount: 2
+    replicaCount: 1
+    podMonitor:
+      enabled: false
+  namespace: pulsar
+  namespaceCreate: true
+  zookeeper:
+    replicaCount: 1
     podMonitor:
       enabled: false
   proxy:
