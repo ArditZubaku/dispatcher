@@ -1,0 +1,6 @@
+{{- if .Values.postgresql.namespaceOverride }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.postgresql.namespaceOverride }}
+{{- end }}

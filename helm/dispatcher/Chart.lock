@@ -1,0 +1,9 @@
+dependencies:
+- name: pulsar
+  repository: https://pulsar.apache.org/charts
+  version: 4.8.0
+- name: postgresql
+  repository: https://charts.bitnami.com/bitnami
+  version: 18.7.13
+digest: sha256:1888239a7ed21c66c24427ca5e24ab7b79caf5b5a97eece8464a21a1e6b6923e
+generated: "2026-12-25T09:49:00.328369+01:00"

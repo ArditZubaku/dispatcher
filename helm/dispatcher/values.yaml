@@ -6,3 +6,36 @@ jobs:
   replicas: 1
   image: 000000000000.dkr.ecr.us-east-1.localhost:4566/jobs:latest
   port: 3001
+
+pulsar:
+  namespace: pulsar
+  namespaceCreate: true
+  zookeeper:
+    replicaCount: 1
+    podMonitor:
+      enabled: false
+  broker:
+    replicaCount: 1
+    podMonitor:
+      enabled: false
+  bookkeeper:
+    replicaCount: 2
+    podMonitor:
+      enabled: false
+  proxy:
+    replicaCount: 1
+    podMonitor:
+      enabled: false
+  autorecovery:
+    podMonitor:
+      enabled: false
+  victoria-metrics-k8s-stack:
+    enabled: false
+
+postgresql:
+  namespaceOverride: postgresql
+  auth:
+    username: postgres
+    password: postgres
+    database: dispatcher
+
