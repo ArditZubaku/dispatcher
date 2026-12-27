@@ -2,6 +2,16 @@
   "name": "@dispatcher/graphql",
   "version": "0.0.1",
   "private": true,
-  "dependencies": {},
-  "devDependencies": {}
+  "dependencies": {
+    "@apollo/server": "^5.5.4",
+    "@as-integrations/express5": "^1.1.2",
+    "@dispatcher/grpc": "*",
+    "@nestjs/apollo": "^14.2.2",
+    "@nestjs/common": "^12.0.0",
+    "@nestjs/graphql": "^14.2.2",
+    "@nestjs/microservices": "^12.6.3",
+    "express": "^5.0.0",
+    "graphql": "^16.15.0",
+    "rxjs": "^7.8.0"
+  }
 }

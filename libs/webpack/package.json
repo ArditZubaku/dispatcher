@@ -1,0 +1,10 @@
+{
+  "name": "@dispatcher/webpack",
+  "version": "0.0.1",
+  "private": true,
+  "peerDependencies": {
+    "@nx/devkit": "24.1.1",
+    "@nx/webpack": "24.1.1",
+    "webpack": "~5.110.0"
+  }
+}
