@@ -1,11 +1,28 @@
 global:
   imagePullPolicy: Always
 
+auth:
+  enabled: true
+  replicas: 1
+  image: 000000000000.dkr.ecr.us-east-1.localhost:4566/auth:latest
+  port:
+    http: 3000
+    grpc: 5000
+  jwt:
+    secret: JWT_SECRET
+    expMs: 28800000
+
 jobs:
   enabled: true
   replicas: 1
   image: 000000000000.dkr.ecr.us-east-1.localhost:4566/jobs:latest
   port: 3001
+
+executor:
+  enabled: true
+  replicas: 1
+  image: 000000000000.dkr.ecr.us-east-1.localhost:4566/executor:latest
+  port: 3002
 
 pulsar:
   broker:
@@ -42,4 +59,3 @@ postgresql:
     username: postgres
     password: postgres
     database: dispatcher
-
