@@ -77,13 +77,13 @@ remove-app:
 	npx nx generate @nx/workspace:remove --projectName=$(SERVICE) --no-interactive
 
 docker-build:
-	docker build -t $(SERVICE) -f apps/$(SERVICE)/Dockerfile .
+	docker build -t $(SERVICE) --build-arg SERVICE=$(SERVICE) .
 
 docker-build-all:
 	@pids=""; \
 	for svc in auth jobs executor; do \
 		echo "Building $$svc..."; \
-		docker build -t $$svc -f apps/$$svc/Dockerfile . & \
+		docker build -t $$svc --build-arg SERVICE=$$svc . & \
 		pids="$$pids $$!"; \
 	done; \
 	status=0; \
@@ -178,7 +178,7 @@ floci-ecr-create-repos:
 	done
 
 floci-ecr-push: floci-ecr-create-repo floci-ecr-login
-	docker build -t $(SERVICE):$(TAG) -f apps/$(SERVICE)/Dockerfile .
+	docker build -t $(SERVICE):$(TAG) --build-arg SERVICE=$(SERVICE) .
 	docker tag $(SERVICE):$(TAG) $(ECR_REGISTRY)/$(SERVICE):$(TAG)
 	docker push $(ECR_REGISTRY)/$(SERVICE):$(TAG)
 
@@ -186,7 +186,7 @@ floci-ecr-push-all: floci-ecr-create-repos floci-ecr-login
 	@pids=""; \
 	for svc in $(SERVICES); do \
 		{ \
-			docker build -t $$svc:$(TAG) -f apps/$$svc/Dockerfile . && \
+			docker build -t $$svc:$(TAG) --build-arg SERVICE=$$svc . && \
 			docker tag $$svc:$(TAG) $(ECR_REGISTRY)/$$svc:$(TAG) && \
 			docker push $(ECR_REGISTRY)/$$svc:$(TAG); \
 		} & \
