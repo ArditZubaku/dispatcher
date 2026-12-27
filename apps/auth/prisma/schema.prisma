@@ -1,4 +1,5 @@
 generator client {
+  compilerBuild = "fast"
   provider     = "prisma-client"
   output       = "../src/generated/prisma"
   moduleFormat = "cjs"
