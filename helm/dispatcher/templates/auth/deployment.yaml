@@ -15,6 +15,16 @@ spec:
       labels:
         app: auth
     spec:
+      initContainers:
+        - name: prisma-migrations
+          image: {{ .Values.auth.image }}
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          command: ["sh", "-c"]
+          args:
+            - |
+              npx prisma migrate deploy --config=apps/auth/prisma7.config.ts
+          env:
+            {{- include "common.env" . | nindent 12 }}
       containers:
         - name: auth
           image: {{ .Values.auth.image }}

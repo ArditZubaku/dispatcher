@@ -44,6 +44,9 @@ RUN npx nx build ${SERVICE}
 RUN mkdir -p runtime-assets/apps/${SERVICE} && \
   if [ -d apps/${SERVICE}/prisma ]; then \
     cp -R apps/${SERVICE}/prisma runtime-assets/apps/${SERVICE}/prisma; \
+  fi && \
+  if [ -f apps/${SERVICE}/prisma7.config.ts ]; then \
+    cp apps/${SERVICE}/prisma7.config.ts runtime-assets/apps/${SERVICE}/prisma7.config.ts; \
   fi
 
 FROM node:26-slim AS runner
