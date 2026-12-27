@@ -210,7 +210,6 @@ floci-ecr-images:
 floci-ecr-gc:
 	curl -sf -X POST $(FLOCI_ENDPOINT)/_floci/ecr/gc
 
-
 setup-minikube:
 	@minikube status --format='{{.Host}}' 2>/dev/null | grep -q Running || minikube start --memory 6144 --cpus 4 --insecure-registry="$(ECR_REGISTRY)"
 	@ECR_HOST=$(firstword $(subst :, ,$(ECR_REGISTRY))); \
@@ -222,7 +221,7 @@ setup-minikube:
 helm-dependency-update:
 	helm dependency update ./helm/dispatcher
 
-install-helm: helm-dependency-update floci-up floci-ecr-push setup-minikube
+install-helm: helm-dependency-update floci-up floci-ecr-push-all setup-minikube
 	helm upgrade --install dispatcher ./helm/dispatcher -n dispatcher --create-namespace
 
 uninstall-helm:
