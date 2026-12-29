@@ -195,7 +195,7 @@ make run SERVICE=executor
 | `DATABASE_URL` | `auth` | PostgreSQL connection string |
 | `JWT_SECRET` | `auth` | Secret used to sign and verify JWTs |
 | `JWT_EXPIRATION_MS` | `auth` | JWT/cookie lifetime in milliseconds (default `28800000` = 8h) |
-| `AUTH_GRPC_SERVICE_URL` | `auth` | gRPC bind address, e.g. `0.0.0.0:5000` |
+| `AUTH_GRPC_SERVICE_URL` | `auth`, `jobs` | gRPC bind address for `auth`, target address for `jobs` (e.g. `auth-grpc:5000`) |
 | `PULSAR_SERVICE_URL` | `jobs`, `executor` | Pulsar broker URL, e.g. `pulsar://localhost:6650` |
 | `NODE_ENV` | all | `production` disables pretty logs/GraphiQL and enables secure cookies |
 
