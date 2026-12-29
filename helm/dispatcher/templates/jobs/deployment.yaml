@@ -23,6 +23,8 @@ spec:
             - containerPort: {{ .Values.jobs.port }}
           env:
             {{- include "common.env" . | nindent 12 }}
+            - name: AUTH_GRPC_SERVICE_URL
+              value: "auth-grpc.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.auth.port.grpc }}"
             - name: PORT
               value: {{ .Values.jobs.port | quote }}
 {{- end }}
