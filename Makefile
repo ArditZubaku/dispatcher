@@ -232,3 +232,6 @@ upgrade-helm: helm-dependency-update
 
 rollback-helm:
 	helm rollback dispatcher --namespace dispatcher
+
+expose-service:
+	minikube service $(SERVICE) --namespace dispatcher
