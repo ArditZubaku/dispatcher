@@ -24,6 +24,7 @@ export class PulsarClient extends Client implements OnModuleDestroy {
       topic: topic,
       subscription: 'dispatcher',
       listener: listener,
+      subscriptionType: 'Shared',
     });
     this.consumers.push(consumer);
     return consumer;
