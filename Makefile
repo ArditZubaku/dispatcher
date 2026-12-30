@@ -271,3 +271,9 @@ rollback-helm:
 
 expose-service:
 	minikube service $(SERVICE) --namespace dispatcher
+
+scale-service-up:
+	kubectl scale deployment $(SERVICE) --namespace dispatcher --replicas 5
+
+scale-service-down:
+	kubectl scale deployment $(SERVICE) --namespace dispatcher --replicas 0
