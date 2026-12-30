@@ -116,18 +116,13 @@ FLOCI_DATA_VOLUME ?= floci-data
 
 AWS_REGION ?= us-east-1
 AWS_ACCOUNT_ID ?= 000000000000
-AWS_ACCESS_KEY_ID ?= test
-AWS_SECRET_ACCESS_KEY ?= test
 
 ECR_REGISTRY ?= $(AWS_ACCOUNT_ID).dkr.ecr.$(AWS_REGION).localhost:$(FLOCI_PORT)
 SERVICE ?= jobs
 SERVICES ?= auth jobs executor
 TAG ?= latest
 
-FLOCI_AWS := AWS_ACCESS_KEY_ID=$(AWS_ACCESS_KEY_ID) \
-	AWS_SECRET_ACCESS_KEY=$(AWS_SECRET_ACCESS_KEY) \
-	AWS_DEFAULT_REGION=$(AWS_REGION) \
-	aws --endpoint-url $(FLOCI_ENDPOINT)
+FLOCI_ECR := FLOCI_ENDPOINT=$(FLOCI_ENDPOINT) node scripts/floci-ecr.mjs
 
 .PHONY: floci-up floci-down floci-logs \
 	floci-ecr-login floci-ecr-create-repo floci-ecr-create-repos \
@@ -152,8 +147,8 @@ floci-up:
 		curl -sf $(FLOCI_ENDPOINT)/ >/dev/null 2>&1 && break; \
 		sleep 1; \
 	done
-	@$(FLOCI_AWS) ecr create-repository --repository-name floci-reconcile-probe >/dev/null 2>&1 || true
-	@$(FLOCI_AWS) ecr delete-repository --repository-name floci-reconcile-probe --force >/dev/null 2>&1 || true
+	@$(FLOCI_ECR) create-repository --repository-name floci-reconcile-probe >/dev/null 2>&1 || true
+	@$(FLOCI_ECR) delete-repository --repository-name floci-reconcile-probe --force >/dev/null 2>&1 || true
 
 floci-down:
 	-@docker rm -f $(FLOCI_CONTAINER) >/dev/null 2>&1 || true
@@ -164,13 +159,13 @@ floci-logs:
 	docker logs -f $(FLOCI_CONTAINER)
 
 floci-ecr-login:
-	$(FLOCI_AWS) ecr get-login-password \
+	$(FLOCI_ECR) get-login-password \
 		| docker login --username AWS --password-stdin $(firstword $(subst /, ,$(ECR_REGISTRY)))
 
 floci-ecr-create-repo:
-	@$(FLOCI_AWS) ecr describe-repositories --repository-names $(SERVICE) >/dev/null 2>&1 \
-		|| $(FLOCI_AWS) ecr create-repository --repository-name $(SERVICE) >/dev/null 2>&1 \
-		|| $(FLOCI_AWS) ecr describe-repositories --repository-names $(SERVICE) >/dev/null
+	@$(FLOCI_ECR) describe-repositories --repository-names $(SERVICE) >/dev/null 2>&1 \
+		|| $(FLOCI_ECR) create-repository --repository-name $(SERVICE) >/dev/null 2>&1 \
+		|| $(FLOCI_ECR) describe-repositories --repository-names $(SERVICE) >/dev/null
 
 floci-ecr-create-repos:
 	@for svc in $(SERVICES); do \
@@ -199,13 +194,13 @@ floci-ecr-push-all: floci-ecr-create-repos floci-ecr-login
 	exit $$status
 
 floci-ecr-repos:
-	$(FLOCI_AWS) ecr describe-repositories
+	$(FLOCI_ECR) describe-repositories
 
 floci-ecr-images:
-	@$(FLOCI_AWS) ecr list-images --repository-name $(SERVICE) \
-		|| { $(FLOCI_AWS) ecr create-repository --repository-name floci-reconcile-probe >/dev/null 2>&1; \
-			$(FLOCI_AWS) ecr delete-repository --repository-name floci-reconcile-probe --force >/dev/null 2>&1; \
-			$(FLOCI_AWS) ecr list-images --repository-name $(SERVICE); }
+	@$(FLOCI_ECR) list-images --repository-name $(SERVICE) \
+		|| { $(FLOCI_ECR) create-repository --repository-name floci-reconcile-probe >/dev/null 2>&1; \
+			$(FLOCI_ECR) delete-repository --repository-name floci-reconcile-probe --force >/dev/null 2>&1; \
+			$(FLOCI_ECR) list-images --repository-name $(SERVICE); }
 
 floci-ecr-gc:
 	curl -sf -X POST $(FLOCI_ENDPOINT)/_floci/ecr/gc
