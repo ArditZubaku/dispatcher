@@ -1,4 +1,6 @@
-const AUTH_API_URL = 'http://localhost:3000/graphql';
+console.log('Cmd args: ', process.argv);
+
+const AUTH_API_URL = process.argv[2] || 'http://localhost:3000/graphql';
 
 const LOGIN_MUTATION = `
   mutation Login($loginInput: LoginInput!) {
@@ -8,7 +10,7 @@ const LOGIN_MUTATION = `
   }
 `;
 
-const JOBS_API_URL = 'http://localhost:3001/graphql';
+const JOBS_API_URL = process.argv[3] || 'http://localhost:3001/graphql';
 
 const EXECUTE_JOB_MUTATION = `
   mutation ExecuteJob($executeJobInput: ExecuteJobInput!) {
@@ -42,7 +44,7 @@ async function login(email, password) {
 async function executeJob(executeJobInput, cookies) {
   const response = await fetch(JOBS_API_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: cookies },
+    headers: { 'Content-Type': 'application/json', Cookie: cookies.join('; ') },
     body: JSON.stringify({
       query: EXECUTE_JOB_MUTATION,
       variables: {
@@ -59,8 +61,8 @@ async function executeJob(executeJobInput, cookies) {
     'ardit.zubaku@gmail.com',
     'ThisIsAVeryStrongPassword1234#',
   );
-  if (loginData?.data.login.id) {
-    const n = 1_000;
+  if (loginData?.data?.login?.id) {
+    const n = parseInt(process.argv[4], 10) || 1_000;
 
     console.log(`Executing Fibonacci with n = ${n}`);
 
@@ -76,6 +78,7 @@ async function executeJob(executeJobInput, cookies) {
     const result = await executeJob(executeJobInput, cookies);
     console.log(JSON.stringify(result));
   } else {
-    console.error('Login failed');
+    console.error('Login failed', JSON.stringify(loginData));
+    process.exitCode = 1;
   }
 })();
