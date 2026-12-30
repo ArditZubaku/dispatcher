@@ -6,3 +6,4 @@ dist
 *.log
 .env
 apps/*/.env
+scripts/floci-ecr.mjs
