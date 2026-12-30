@@ -124,15 +124,18 @@ AWS_REGION ?= us-east-1
 AWS_ACCOUNT_ID ?= 000000000000
 
 ECR_REGISTRY ?= $(AWS_ACCOUNT_ID).dkr.ecr.$(AWS_REGION).localhost:$(FLOCI_PORT)
+ECR_KEEP_IMAGES ?= 3
 SERVICE ?= jobs
 SERVICES ?= auth jobs executor
-TAG ?= latest
+ifndef TAG
+TAG := $(shell git rev-parse --short HEAD)$(shell test -z "$$(git status --porcelain --untracked-files=no)" || echo "-dirty-$$(date +%s)")
+endif
 
 FLOCI_ECR := FLOCI_ENDPOINT=$(FLOCI_ENDPOINT) node scripts/floci-ecr.mjs
 
 .PHONY: floci-up floci-down floci-logs \
 	floci-ecr-login floci-ecr-create-repo floci-ecr-create-repos \
-	floci-ecr-push floci-ecr-push-all \
+	floci-ecr-push floci-ecr-push-all floci-ecr-prune \
 	floci-ecr-repos floci-ecr-images floci-ecr-gc
 
 floci-up:
@@ -182,6 +185,7 @@ floci-ecr-push: floci-ecr-create-repo floci-ecr-login
 	docker build -t $(SERVICE):$(TAG) --build-arg SERVICE=$(SERVICE) .
 	docker tag $(SERVICE):$(TAG) $(ECR_REGISTRY)/$(SERVICE):$(TAG)
 	docker push $(ECR_REGISTRY)/$(SERVICE):$(TAG)
+	@$(FLOCI_ECR) prune-images --repository-name $(SERVICE) --keep $(ECR_KEEP_IMAGES)
 
 floci-ecr-push-all: floci-ecr-create-repos floci-ecr-login
 	@pids=""; \
@@ -189,7 +193,8 @@ floci-ecr-push-all: floci-ecr-create-repos floci-ecr-login
 		{ \
 			docker build -t $$svc:$(TAG) --build-arg SERVICE=$$svc . && \
 			docker tag $$svc:$(TAG) $(ECR_REGISTRY)/$$svc:$(TAG) && \
-			docker push $(ECR_REGISTRY)/$$svc:$(TAG); \
+			docker push $(ECR_REGISTRY)/$$svc:$(TAG) && \
+			$(FLOCI_ECR) prune-images --repository-name $$svc --keep $(ECR_KEEP_IMAGES); \
 		} & \
 		pids="$$pids $$!"; \
 	done; \
@@ -198,6 +203,9 @@ floci-ecr-push-all: floci-ecr-create-repos floci-ecr-login
 		wait $$pid || status=1; \
 	done; \
 	exit $$status
+
+floci-ecr-prune:
+	@$(FLOCI_ECR) prune-images --repository-name $(SERVICE) --keep $(ECR_KEEP_IMAGES)
 
 floci-ecr-repos:
 	$(FLOCI_ECR) describe-repositories
@@ -222,14 +230,15 @@ setup-minikube:
 helm-dependency-update:
 	helm dependency update ./helm/dispatcher
 
-install-helm: helm-dependency-update floci-up floci-ecr-push-all setup-minikube
-	helm upgrade --install dispatcher ./helm/dispatcher -n dispatcher --create-namespace
+deploy: helm-dependency-update floci-up floci-ecr-push-all setup-minikube
+	helm upgrade --install dispatcher ./helm/dispatcher --namespace dispatcher --create-namespace \
+		--set auth.image=$(ECR_REGISTRY)/auth:$(TAG) \
+		--set jobs.image=$(ECR_REGISTRY)/jobs:$(TAG) \
+		--set executor.image=$(ECR_REGISTRY)/executor:$(TAG)
+	kubectl rollout status deployment --namespace dispatcher --all --timeout=120s
 
 uninstall-helm:
 	helm uninstall dispatcher --namespace dispatcher
-
-upgrade-helm: helm-dependency-update
-	helm upgrade dispatcher ./helm/dispatcher --namespace dispatcher
 
 rollback-helm:
 	helm rollback dispatcher --namespace dispatcher

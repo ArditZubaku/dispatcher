@@ -264,18 +264,19 @@ A ready-made end-to-end client (login → execute Fibonacci) is available via `m
 flowchart LR
     A["make floci-up"] --> B["make floci-ecr-push-all"]
     B --> C["make setup-minikube"]
-    C --> D["make install-helm"]
-    D --> E["helm upgrade --install dispatcher ./helm/dispatcher"]
+    C --> D["make deploy"]
+    D --> E["push git-SHA images + helm upgrade --install + rollout status"]
 ```
 
 | Command | Description |
 | --- | --- |
 | `make floci-up` / `make floci-down` | Start / stop local Floci AWS (ECR) emulator |
-| `make floci-ecr-push-all` | Build and push all service images to Floci ECR |
+| `make floci-ecr-push-all` | Build and push all service images tagged with the git SHA (keeps last 3 per repo) to Floci ECR |
+| `make floci-ecr-prune SERVICE=auth` | Delete all but the last 3 images from a Floci ECR repo |
 | `make setup-minikube` | Start Minikube and configure insecure ECR registry |
 | `make helm-dependency-update` | Update chart dependencies (Pulsar, PostgreSQL) |
-| `make install-helm` | Full pipeline: deps → Floci → images → Minikube → Helm install |
-| `make upgrade-helm` / `make rollback-helm` / `make uninstall-helm` | Manage the release |
+| `make deploy` | Full pipeline: deps → Floci → images → Minikube → Helm install/upgrade with SHA tags → rollout status |
+| `make rollback-helm` / `make uninstall-helm` | Roll back or remove the release |
 
 The Helm chart lives in [`helm/dispatcher`](./helm/dispatcher) and deploys `auth` (HTTP + gRPC services), `jobs`, `executor`, plus single-node Pulsar and PostgreSQL dependencies.
 

@@ -59,8 +59,9 @@ jobs:
 
       - name: Verify pushed images
         run: |
+          tag=$(git rev-parse --short HEAD)
           for svc in auth jobs executor; do
-            make floci-ecr-images SERVICE=$svc | tee /dev/stderr | grep -q '"imageTag": "latest"'
+            make floci-ecr-images SERVICE=$svc | tee /dev/stderr | grep -q "\"imageTag\": \"$tag\""
           done
 
       - name: Floci logs
