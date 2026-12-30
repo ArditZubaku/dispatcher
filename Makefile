@@ -235,7 +235,9 @@ deploy: helm-dependency-update floci-up floci-ecr-push-all setup-minikube
 		--set auth.image=$(ECR_REGISTRY)/auth:$(TAG) \
 		--set jobs.image=$(ECR_REGISTRY)/jobs:$(TAG) \
 		--set executor.image=$(ECR_REGISTRY)/executor:$(TAG)
-	kubectl rollout status deployment --namespace dispatcher --all --timeout=120s
+	@for deployment in $$(kubectl get deployments --namespace dispatcher -o name); do \
+		kubectl rollout status $$deployment --namespace dispatcher --timeout=120s || exit 1; \
+	done
 
 uninstall-helm:
 	helm uninstall dispatcher --namespace dispatcher
