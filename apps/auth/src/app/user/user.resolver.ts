@@ -18,6 +18,7 @@ export class UserResolver {
     return this.userService.findAll();
   }
 
+  @UseGuards(GqlJwtAuthGuard)
   @Mutation(() => User)
   async createUser(@Args('createUserInput') input: CreateUserInput): Promise<User> {
     return this.userService.createUser(input);
