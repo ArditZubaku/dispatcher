@@ -36,9 +36,9 @@ jobs:
         uses: arduino/setup-protoc@v3
         with:
           version: '37.0'
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - run: npm ci
-      - run: make install-all
+      - run: npm ci --prefer-offline --no-audit --no-fund
 
       - run: make lint-all
       - run: make test-all
@@ -49,13 +49,6 @@ jobs:
           npx nx run grpc:generate-proto
           git diff --exit-code libs/grpc/src/lib/types/
           test -z "$(git status --porcelain libs/grpc/src/lib/types/)"
-
-      # GitHub's hosted runners preinstall the AWS CLI; act's image does not
-      - name: Ensure AWS CLI
-        run: |
-          if ! command -v aws >/dev/null 2>&1; then
-            sudo apt-get update && sudo apt-get install -y awscli
-          fi
 
       # Floci emulates AWS locally, so no real AWS credentials are needed
       - name: Start Floci

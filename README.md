@@ -169,7 +169,6 @@ Jobs are registered with the `@Job` decorator and extend `AbstractJob<T>`. Each 
 ```bash
 # 1. Install workspace dependencies
 npm ci
-make install-all
 
 # 2. Start PostgreSQL and Pulsar
 make up
@@ -294,7 +293,7 @@ The Helm chart lives in [`helm/dispatcher`](./helm/dispatcher) and deploys `auth
 GitHub Actions (`.github/workflows/ci.yml`) runs on push/PR to `main`:
 
 ```text
-npm ci → install-all → lint-all → test-all → build-all
+npm ci → lint-all → test-all → build-all
       → verify generated proto types are clean
       → start Floci → build & push all images to ECR
       → verify pushed image tags
