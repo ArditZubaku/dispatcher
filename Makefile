@@ -139,25 +139,29 @@ FLOCI_ECR := FLOCI_ENDPOINT=$(FLOCI_ENDPOINT) node scripts/floci-ecr.mjs
 	floci-ecr-repos floci-ecr-images floci-ecr-gc
 
 floci-up:
-	@docker network inspect $(FLOCI_NETWORK) >/dev/null 2>&1 || docker network create $(FLOCI_NETWORK)
-	@if docker ps -a --format '{{.Names}}' | grep -qx '$(FLOCI_CONTAINER)'; then \
-		docker start $(FLOCI_CONTAINER); \
+	@if [ "$$(docker inspect -f '{{.State.Running}}' $(FLOCI_CONTAINER) 2>/dev/null)" = "true" ] && curl -sf $(FLOCI_ENDPOINT)/ >/dev/null 2>&1; then \
+		echo "Floci is already running"; \
 	else \
-		docker run -d \
-			--name $(FLOCI_CONTAINER) \
-			--network $(FLOCI_NETWORK) \
-			-p $(FLOCI_PORT):4566 \
-			-e FLOCI_SERVICES_ECR_DOCKER_NETWORK=$(FLOCI_NETWORK) \
-			-v $(FLOCI_DATA_VOLUME):/app/data \
-			-v /var/run/docker.sock:/var/run/docker.sock \
-			$(FLOCI_IMAGE); \
+		docker network inspect $(FLOCI_NETWORK) >/dev/null 2>&1 || docker network create $(FLOCI_NETWORK); \
+		if docker ps -a --format '{{.Names}}' | grep -qx '$(FLOCI_CONTAINER)'; then \
+			docker start $(FLOCI_CONTAINER); \
+		else \
+			docker run -d \
+				--name $(FLOCI_CONTAINER) \
+				--network $(FLOCI_NETWORK) \
+				-p $(FLOCI_PORT):4566 \
+				-e FLOCI_SERVICES_ECR_DOCKER_NETWORK=$(FLOCI_NETWORK) \
+				-v $(FLOCI_DATA_VOLUME):/app/data \
+				-v /var/run/docker.sock:/var/run/docker.sock \
+				$(FLOCI_IMAGE); \
+		fi; \
+		for i in $$(seq 1 30); do \
+			curl -sf $(FLOCI_ENDPOINT)/ >/dev/null 2>&1 && break; \
+			sleep 1; \
+		done; \
+		$(FLOCI_ECR) create-repository --repository-name floci-reconcile-probe >/dev/null 2>&1 || true; \
+		$(FLOCI_ECR) delete-repository --repository-name floci-reconcile-probe --force >/dev/null 2>&1 || true; \
 	fi
-	@for i in $$(seq 1 30); do \
-		curl -sf $(FLOCI_ENDPOINT)/ >/dev/null 2>&1 && break; \
-		sleep 1; \
-	done
-	@$(FLOCI_ECR) create-repository --repository-name floci-reconcile-probe >/dev/null 2>&1 || true
-	@$(FLOCI_ECR) delete-repository --repository-name floci-reconcile-probe --force >/dev/null 2>&1 || true
 
 floci-down:
 	-@docker rm -f $(FLOCI_CONTAINER) >/dev/null 2>&1 || true
@@ -168,8 +172,12 @@ floci-logs:
 	docker logs -f $(FLOCI_CONTAINER)
 
 floci-ecr-login:
-	$(FLOCI_ECR) get-login-password \
-		| docker login --username AWS --password-stdin $(firstword $(subst /, ,$(ECR_REGISTRY)))
+	@if grep -Fq '$(ECR_REGISTRY)' "$${DOCKER_CONFIG:-$$HOME/.docker}/config.json" 2>/dev/null; then \
+		echo "Already logged in to $(ECR_REGISTRY)"; \
+	else \
+		$(FLOCI_ECR) get-login-password \
+			| docker login --username AWS --password-stdin $(firstword $(subst /, ,$(ECR_REGISTRY))); \
+	fi
 
 floci-ecr-create-repo:
 	@$(FLOCI_ECR) describe-repositories --repository-names $(SERVICE) >/dev/null 2>&1 \
@@ -182,19 +190,27 @@ floci-ecr-create-repos:
 	done
 
 floci-ecr-push: floci-ecr-create-repo floci-ecr-login
-	docker build -t $(SERVICE):$(TAG) --build-arg SERVICE=$(SERVICE) .
-	docker tag $(SERVICE):$(TAG) $(ECR_REGISTRY)/$(SERVICE):$(TAG)
-	docker push $(ECR_REGISTRY)/$(SERVICE):$(TAG)
-	@$(FLOCI_ECR) prune-images --repository-name $(SERVICE) --keep $(ECR_KEEP_IMAGES)
+	@if $(FLOCI_ECR) list-images --repository-name $(SERVICE) 2>/dev/null | grep -q "\"imageTag\": \"$(TAG)\""; then \
+		echo "Image $(SERVICE):$(TAG) already exists in ECR"; \
+	else \
+		docker build -t $(SERVICE):$(TAG) --build-arg SERVICE=$(SERVICE) . && \
+		docker tag $(SERVICE):$(TAG) $(ECR_REGISTRY)/$(SERVICE):$(TAG) && \
+		docker push $(ECR_REGISTRY)/$(SERVICE):$(TAG) && \
+		$(FLOCI_ECR) prune-images --repository-name $(SERVICE) --keep $(ECR_KEEP_IMAGES); \
+	fi
 
 floci-ecr-push-all: floci-ecr-create-repos floci-ecr-login
 	@pids=""; \
 	for svc in $(SERVICES); do \
 		{ \
-			docker build -t $$svc:$(TAG) --build-arg SERVICE=$$svc . && \
-			docker tag $$svc:$(TAG) $(ECR_REGISTRY)/$$svc:$(TAG) && \
-			docker push $(ECR_REGISTRY)/$$svc:$(TAG) && \
-			$(FLOCI_ECR) prune-images --repository-name $$svc --keep $(ECR_KEEP_IMAGES); \
+			if $(FLOCI_ECR) list-images --repository-name $$svc 2>/dev/null | grep -q "\"imageTag\": \"$(TAG)\""; then \
+				echo "Image $$svc:$(TAG) already exists in ECR"; \
+			else \
+				docker build -t $$svc:$(TAG) --build-arg SERVICE=$$svc . && \
+				docker tag $$svc:$(TAG) $(ECR_REGISTRY)/$$svc:$(TAG) && \
+				docker push $(ECR_REGISTRY)/$$svc:$(TAG) && \
+				$(FLOCI_ECR) prune-images --repository-name $$svc --keep $(ECR_KEEP_IMAGES); \
+			fi; \
 		} & \
 		pids="$$pids $$!"; \
 	done; \
@@ -222,13 +238,21 @@ floci-ecr-gc:
 setup-minikube:
 	@minikube status --format='{{.Host}}' 2>/dev/null | grep -q Running || minikube start --memory 6144 --cpus 4 --insecure-registry="$(ECR_REGISTRY)"
 	@ECR_HOST=$(firstword $(subst :, ,$(ECR_REGISTRY))); \
-	minikube ssh "HOST_IP=\$$(getent hosts host.minikube.internal | awk '{print \$$1}'); \
-		grep -q '$$ECR_HOST' /etc/hosts || echo \"\$$HOST_IP $$ECR_HOST\" | sudo tee -a /etc/hosts >/dev/null; \
-		sudo mkdir -p /etc/containerd/certs.d/$(ECR_REGISTRY); \
-		printf 'server = \"http://$(ECR_REGISTRY)\"\n\n[host.\"http://$(ECR_REGISTRY)\"]\n  capabilities = [\"pull\", \"resolve\"]\n  skip_verify = true\n' | sudo tee /etc/containerd/certs.d/$(ECR_REGISTRY)/hosts.toml >/dev/null"
+	if minikube ssh "grep -q '$$ECR_HOST' /etc/hosts && test -f /etc/containerd/certs.d/$(ECR_REGISTRY)/hosts.toml" >/dev/null 2>&1; then \
+		echo "Minikube registry already configured"; \
+	else \
+		minikube ssh "HOST_IP=\$$(getent hosts host.minikube.internal | awk '{print \$$1}'); \
+			grep -q '$$ECR_HOST' /etc/hosts || echo \"\$$HOST_IP $$ECR_HOST\" | sudo tee -a /etc/hosts >/dev/null; \
+			sudo mkdir -p /etc/containerd/certs.d/$(ECR_REGISTRY); \
+			printf 'server = \"http://$(ECR_REGISTRY)\"\n\n[host.\"http://$(ECR_REGISTRY)\"]\n  capabilities = [\"pull\", \"resolve\"]\n  skip_verify = true\n' | sudo tee /etc/containerd/certs.d/$(ECR_REGISTRY)/hosts.toml >/dev/null"; \
+	fi
 
 helm-dependency-update:
-	helm dependency update ./helm/dispatcher
+	@if helm dependency list ./helm/dispatcher | awk 'NR > 1 && NF > 0 && $$NF != "ok" { bad = 1 } END { exit bad }'; then \
+		echo "Helm dependencies already up to date"; \
+	else \
+		helm dependency update ./helm/dispatcher; \
+	fi
 
 deploy: helm-dependency-update floci-up floci-ecr-push-all setup-minikube
 	helm upgrade --install dispatcher ./helm/dispatcher --namespace dispatcher --create-namespace \
