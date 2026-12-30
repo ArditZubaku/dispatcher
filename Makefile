@@ -103,8 +103,14 @@ docker-run-all:
 	done; \
 	wait
 
+GITHUB_TOKEN ?= $(shell command -v gh >/dev/null 2>&1 && gh auth token 2>/dev/null || true)
+
 run-ci:
-	act --container-architecture linux/arm64
+	@GITHUB_TOKEN="$(GITHUB_TOKEN)" act --container-architecture linux/arm64 \
+		--cache-server-addr 127.0.0.1 \
+		--cache-server-port 34569 \
+		--cache-server-external-url http://host.docker.internal:34569 \
+		$(if $(GITHUB_TOKEN),--secret GITHUB_TOKEN)
 
 ### FLOCI DOCKER REGISTRY ###
 FLOCI_IMAGE ?= floci/floci:latest
