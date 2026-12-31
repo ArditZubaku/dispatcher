@@ -9,7 +9,7 @@ import {
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { ClientGrpc } from '@nestjs/microservices';
 import { catchError, map, Observable, of } from 'rxjs';
-import { AUTH_PACKAGE_NAME, AUTH_SERVICE_NAME, AuthServiceClient } from '@dispatcher/grpc';
+import { AUTH_SERVICE_NAME, AuthServiceClient, PACKAGES } from '@dispatcher/grpc';
 import { GQLContext } from '../context.interface';
 
 @Injectable()
@@ -17,7 +17,7 @@ export class GqlAuthGuard implements CanActivate, OnModuleInit {
   private readonly logger = new Logger(GqlAuthGuard.name);
   private authClient!: AuthServiceClient;
 
-  constructor(@Inject(AUTH_PACKAGE_NAME) private readonly grpcClient: ClientGrpc) {}
+  constructor(@Inject(PACKAGES.Auth) private readonly grpcClient: ClientGrpc) {}
 
   onModuleInit() {
     this.authClient = this.grpcClient.getService(AUTH_SERVICE_NAME);

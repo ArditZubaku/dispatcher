@@ -24,7 +24,7 @@ drizzle-generate:
 
 drizzle-migrate:
 	cd apps/$(SERVICE) && npx drizzle-kit migrate
-	
+
 drizzle-studio:
 	cd apps/$(SERVICE) && npx drizzle-kit studio
 

@@ -50,11 +50,11 @@ flowchart LR
     Pulsar -- "consume job messages" --> Worker
 ```
 
-| Service | Transport | Port | Responsibility |
-| --- | --- | --- | --- |
-| **`auth`** | GraphQL (HTTP) + gRPC | `3000` / `5000` | User management, login, JWT issuance, remote token verification |
-| **`jobs`** | GraphQL (HTTP) | `3001` | Job catalog discovery, validation, publishing to Pulsar |
-| **`executor`** | Pulsar consumer | `3002` | Consumes job messages and executes workloads (e.g. Fibonacci) |
+| Service        | Transport             | Port            | Responsibility                                                  |
+| -------------- | --------------------- | --------------- | --------------------------------------------------------------- |
+| **`auth`**     | GraphQL (HTTP) + gRPC | `3000` / `5000` | User management, login, JWT issuance, remote token verification |
+| **`jobs`**     | GraphQL (HTTP)        | `3001`          | Job catalog discovery, validation, publishing to Pulsar         |
+| **`executor`** | Pulsar consumer       | `3002`          | Consumes job messages and executes workloads (e.g. Fibonacci)   |
 
 ---
 
@@ -96,14 +96,14 @@ dispatcher/
 
 ### Shared Libraries
 
-| Library | Import | Highlights |
-| --- | --- | --- |
+| Library        | Import                | Highlights                                                                                                          |
+| -------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `libs/graphql` | `@dispatcher/graphql` | `GraphQLModuleConfig`, `GqlContext`, `GqlAuthGuard` (remote gRPC verification), `GqlLoggingPlugin`, `AbstractModel` |
-| `libs/grpc` | `@dispatcher/grpc` | `auth.proto`, `ts-proto` generated types, `GrpcConfig`, `GrpcLoggingInterceptor` |
-| `libs/nestjs` | `@dispatcher/nestjs` | `setupBootstrap` (prefix `/api`, validation pipe, cookie-parser, pino, shutdown hooks), `LoggerModule` |
-| `libs/prisma` | `@dispatcher/prisma` | `PrismaModule.forRoot()`, `createPrismaService()` with `PrismaPg` adapter |
-| `libs/pulsar` | `@dispatcher/pulsar` | `PulsarModule`, `PulsarClient`, `PulsarConsumer`, serialize helpers, `Jobs` topics, `FibonacciData` |
-| `libs/webpack` | `@dispatcher/webpack` | Shared node webpack config, proto asset copy, workspace module externals |
+| `libs/grpc`    | `@dispatcher/grpc`    | `auth.proto`, `ts-proto` generated types, `GrpcConfig`, `GrpcLoggingInterceptor`                                    |
+| `libs/nestjs`  | `@dispatcher/nestjs`  | `setupBootstrap` (prefix `/api`, validation pipe, cookie-parser, pino, shutdown hooks), `LoggerModule`              |
+| `libs/prisma`  | `@dispatcher/prisma`  | `PrismaModule.forRoot()`, `createPrismaService()` with `PrismaPg` adapter                                           |
+| `libs/pulsar`  | `@dispatcher/pulsar`  | `PulsarModule`, `PulsarClient`, `PulsarConsumer`, serialize helpers, `Jobs` topics, `FibonacciData`                 |
+| `libs/webpack` | `@dispatcher/webpack` | Shared node webpack config, proto asset copy, workspace module externals                                            |
 
 ---
 
@@ -154,13 +154,13 @@ Jobs are registered with the `@Job` decorator and extend `AbstractJob<T>`. Each 
 
 ## ⚙️ Prerequisites
 
-| Tool | Purpose |
-| --- | --- |
-| **Node.js** 24+ and **npm** 11+ | Workspace install, build, test |
-| **Protocol Buffers compiler (`protoc`)** | Generates gRPC TypeScript types |
-| **Docker** | PostgreSQL, Pulsar, image builds, local ECR |
-| **GNU Make** | Task shortcuts |
-| **Helm**, **kubectl**, **Minikube**, **AWS CLI** | Kubernetes deployment workflow (optional) |
+| Tool                                             | Purpose                                     |
+| ------------------------------------------------ | ------------------------------------------- |
+| **Node.js** 24+ and **npm** 11+                  | Workspace install, build, test              |
+| **Protocol Buffers compiler (`protoc`)**         | Generates gRPC TypeScript types             |
+| **Docker**                                       | PostgreSQL, Pulsar, image builds, local ECR |
+| **GNU Make**                                     | Task shortcuts                              |
+| **Helm**, **kubectl**, **Minikube**, **AWS CLI** | Kubernetes deployment workflow (optional)   |
 
 ---
 
@@ -188,17 +188,17 @@ make run SERVICE=executor
 
 ### Environment Variables
 
-| Variable | Service(s) | Description |
-| --- | --- | --- |
-| `PORT` | all | HTTP listening port (`3000` auth, `3001` jobs, `3002` executor) |
-| `DATABASE_URL` | `auth` | PostgreSQL connection string |
-| `JWT_SECRET` | `auth` | Secret used to sign and verify JWTs |
-| `JWT_EXPIRATION_MS` | `auth` | JWT/cookie lifetime in milliseconds (default `28800000` = 8h) |
-| `AUTH_GRPC_SERVICE_URL` | `auth`, `jobs` | gRPC bind address for `auth`, target address for `jobs` (e.g. `auth-grpc:5000`) |
-| `PULSAR_SERVICE_URL` | `jobs`, `executor` | Pulsar broker URL, e.g. `pulsar://localhost:6650` |
-| `NODE_ENV` | all | `production` disables pretty logs/GraphiQL and enables secure cookies |
+| Variable                | Service(s)         | Description                                                                     |
+| ----------------------- | ------------------ | ------------------------------------------------------------------------------- |
+| `PORT`                  | all                | HTTP listening port (`3000` auth, `3001` jobs, `3002` executor)                 |
+| `DATABASE_URL`          | `auth`             | PostgreSQL connection string                                                    |
+| `JWT_SECRET`            | `auth`             | Secret used to sign and verify JWTs                                             |
+| `JWT_EXPIRATION_MS`     | `auth`             | JWT/cookie lifetime in milliseconds (default `28800000` = 8h)                   |
+| `AUTH_GRPC_SERVICE_URL` | `auth`, `jobs`     | gRPC bind address for `auth`, target address for `jobs` (e.g. `auth-grpc:5000`) |
+| `PULSAR_SERVICE_URL`    | `jobs`, `executor` | Pulsar broker URL, e.g. `pulsar://localhost:6650`                               |
+| `NODE_ENV`              | all                | `production` disables pretty logs/GraphiQL and enables secure cookies           |
 
-> Note: `jobs` reaches `auth` via the gRPC client configured by `GrpcConfig` (`AUTH_PACKAGE_NAME` + `proto/auth.proto`).
+> Note: `jobs` reaches `auth` via the gRPC client configured by `GrpcConfig` (`PACKAGES.Auth` + `proto/auth.proto`).
 
 ### Example GraphQL Calls
 
@@ -212,22 +212,24 @@ mutation Login {
   }
 }
 
-query Health { health }
+query Health {
+  health
+}
 ```
 
 **Jobs** — `http://localhost:3001/graphql` (send the `Authentication` cookie)
 
 ```graphql
 query Jobs {
-  jobs { name description }
+  jobs {
+    name
+    description
+  }
 }
 
 mutation ExecuteJob {
   executeJob(
-    executeJobInput: {
-      name: "Fibonacci"
-      data: [{ iterations: 100 }, { iterations: 200 }]
-    }
+    executeJobInput: { name: "Fibonacci", data: [{ iterations: 100 }, { iterations: 200 }] }
   ) {
     name
     description
@@ -243,20 +245,20 @@ A ready-made end-to-end client (login → execute Fibonacci) is available via `m
 
 `SERVICE` defaults to `jobs`; override with `SERVICE=auth|jobs|executor`.
 
-| Command | Description |
-| --- | --- |
-| `make run-all` | Serve `auth`, `jobs`, `executor` concurrently |
-| `make build-all` / `make lint-all` / `make test-all` | Run Nx targets across the workspace |
-| `make check-affected` | Lint, test and build affected projects vs `origin/main` |
-| `make format SERVICE=auth` | Format a project |
-| `make generate-types SERVICE=auth` | Generate Prisma types |
-| `make migrate-db SERVICE=auth` | Run Prisma migrations |
-| `make prisma-studio SERVICE=auth` | Open Prisma Studio |
-| `make up` / `make down` | Start / stop Docker Compose infra (PostgreSQL, Pulsar) |
-| `make docker-build-all` | Build all service Docker images |
-| `make run-script` | Run the Fibonacci demo script |
-| `make gen-proto SERVICE=grpc` | Regenerate gRPC types from `.proto` files |
-| `make run-ci` | Run GitHub Actions locally with `act` |
+| Command                                              | Description                                             |
+| ---------------------------------------------------- | ------------------------------------------------------- |
+| `make run-all`                                       | Serve `auth`, `jobs`, `executor` concurrently           |
+| `make build-all` / `make lint-all` / `make test-all` | Run Nx targets across the workspace                     |
+| `make check-affected`                                | Lint, test and build affected projects vs `origin/main` |
+| `make format SERVICE=auth`                           | Format a project                                        |
+| `make generate-types SERVICE=auth`                   | Generate Prisma types                                   |
+| `make migrate-db SERVICE=auth`                       | Run Prisma migrations                                   |
+| `make prisma-studio SERVICE=auth`                    | Open Prisma Studio                                      |
+| `make up` / `make down`                              | Start / stop Docker Compose infra (PostgreSQL, Pulsar)  |
+| `make docker-build-all`                              | Build all service Docker images                         |
+| `make run-script`                                    | Run the Fibonacci demo script                           |
+| `make gen-proto SERVICE=grpc`                        | Regenerate gRPC types from `.proto` files               |
+| `make run-ci`                                        | Run GitHub Actions locally with `act`                   |
 
 ### ☸️ Kubernetes / Helm Workflow
 
@@ -268,15 +270,15 @@ flowchart LR
     D --> E["push git-SHA images + helm upgrade --install + rollout status"]
 ```
 
-| Command | Description |
-| --- | --- |
-| `make floci-up` / `make floci-down` | Start / stop local Floci AWS (ECR) emulator |
-| `make floci-ecr-push-all` | Build and push all service images tagged with the git SHA (keeps last 3 per repo) to Floci ECR |
-| `make floci-ecr-prune SERVICE=auth` | Delete all but the last 3 images from a Floci ECR repo |
-| `make setup-minikube` | Start Minikube and configure insecure ECR registry |
-| `make helm-dependency-update` | Update chart dependencies (Pulsar, PostgreSQL) |
-| `make deploy` | Full pipeline: deps → Floci → images → Minikube → Helm install/upgrade with SHA tags → rollout status |
-| `make rollback-helm` / `make uninstall-helm` | Roll back or remove the release |
+| Command                                      | Description                                                                                           |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `make floci-up` / `make floci-down`          | Start / stop local Floci AWS (ECR) emulator                                                           |
+| `make floci-ecr-push-all`                    | Build and push all service images tagged with the git SHA (keeps last 3 per repo) to Floci ECR        |
+| `make floci-ecr-prune SERVICE=auth`          | Delete all but the last 3 images from a Floci ECR repo                                                |
+| `make setup-minikube`                        | Start Minikube and configure insecure ECR registry                                                    |
+| `make helm-dependency-update`                | Update chart dependencies (Pulsar, PostgreSQL)                                                        |
+| `make deploy`                                | Full pipeline: deps → Floci → images → Minikube → Helm install/upgrade with SHA tags → rollout status |
+| `make rollback-helm` / `make uninstall-helm` | Roll back or remove the release                                                                       |
 
 The Helm chart lives in [`helm/dispatcher`](./helm/dispatcher) and deploys `auth` (HTTP + gRPC services), `jobs`, `executor`, plus single-node Pulsar and PostgreSQL dependencies.
 
@@ -284,11 +286,11 @@ The Helm chart lives in [`helm/dispatcher`](./helm/dispatcher) and deploys `auth
 
 ## 🧪 Testing, Linting & CI
 
-| Tool | Command / Config |
-| --- | --- |
-| **Jest** | `make test-all` (`*.spec.ts`) |
-| **oxlint** | `make lint-all`, configured via `.oxlintrc.json` |
-| **oxfmt** | `make format`, configured via `.oxfmtrc.json` |
+| Tool         | Command / Config                                        |
+| ------------ | ------------------------------------------------------- |
+| **Jest**     | `make test-all` (`*.spec.ts`)                           |
+| **oxlint**   | `make lint-all`, configured via `.oxlintrc.json`        |
+| **oxfmt**    | `make format`, configured via `.oxfmtrc.json`           |
 | **lefthook** | Pre-commit: lint + format staged files (`lefthook.yml`) |
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on push/PR to `main`:
@@ -304,17 +306,17 @@ npm ci → lint-all → test-all → build-all
 
 ## 📚 Tech Stack
 
-| Layer | Technology |
-| --- | --- |
-| Monorepo | Nx 24, npm workspaces |
-| Runtime | Node.js, NestJS 12, TypeScript 6 |
-| APIs | GraphQL (Apollo), gRPC (`@grpc/grpc-js`, ts-proto) |
-| Messaging | Apache Pulsar (`pulsar-client`) |
-| Database | PostgreSQL, Prisma 7 (`@prisma/adapter-pg`) |
-| Auth | JWT (`@nestjs/jwt`), Passport JWT, bcryptjs, httpOnly cookies |
-| Validation | class-validator, class-transformer |
-| Logging | pino / nestjs-pino, custom GraphQL & gRPC logging |
-| Build & Deploy | webpack, Docker, Helm, Minikube, Floci ECR |
+| Layer          | Technology                                                    |
+| -------------- | ------------------------------------------------------------- |
+| Monorepo       | Nx 24, npm workspaces                                         |
+| Runtime        | Node.js, NestJS 12, TypeScript 6                              |
+| APIs           | GraphQL (Apollo), gRPC (`@grpc/grpc-js`, ts-proto)            |
+| Messaging      | Apache Pulsar (`pulsar-client`)                               |
+| Database       | PostgreSQL, Prisma 7 (`@prisma/adapter-pg`)                   |
+| Auth           | JWT (`@nestjs/jwt`), Passport JWT, bcryptjs, httpOnly cookies |
+| Validation     | class-validator, class-transformer                            |
+| Logging        | pino / nestjs-pino, custom GraphQL & gRPC logging             |
+| Build & Deploy | webpack, Docker, Helm, Minikube, Floci ECR                    |
 
 ---
 
