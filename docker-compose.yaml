@@ -5,6 +5,8 @@ services:
       - 5432:5432
     environment:
       POSTGRES_PASSWORD: test_pw
+    volumes:
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
   pulsar:
     image: apachepulsar/pulsar
     command: >
