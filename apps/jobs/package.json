@@ -20,5 +20,8 @@
     "pulsar-client": "^1.18.0",
     "reflect-metadata": "^0.2.0",
     "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@types/multer": "^2.3.0"
   }
 }
