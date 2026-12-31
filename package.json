@@ -7,6 +7,14 @@
     "apps/*",
     "libs/*"
   ],
+  "dependencies": {
+    "@nestjs/common": "^12.0.0",
+    "@nestjs/core": "^12.0.0",
+    "@nestjs/platform-express": "^12.0.0",
+    "axios": "^1.6.0",
+    "reflect-metadata": "^0.2.0",
+    "rxjs": "^7.8.0"
+  },
   "devDependencies": {
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.0",
@@ -38,6 +46,7 @@
     "ts-jest": "^29.4.7",
     "ts-node": "10.9.1",
     "ts-proto": "^2.24.3",
+    "tslib": "^2.3.0",
     "typescript": "~6.0.3",
     "webpack": "~5.110.0",
     "webpack-cli": "^7.0.0",
@@ -56,6 +65,8 @@
     "protobufjs@7.6.6": true,
     "protobufjs@8.8.1": true,
     "pulsar-client@1.18.0": true,
-    "@swc/core@1.16.30": true
+    "@swc/core@1.16.30": true,
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true
   }
 }

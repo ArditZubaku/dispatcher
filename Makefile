@@ -26,7 +26,7 @@ run:
 	npx nx serve $(SERVICE)
 
 run-all:
-	npx nx run-many -t serve -p auth jobs executor
+	npx nx run-many -t serve -p auth jobs executor products
 
 build-all:
 	npx nx run-many -t build
@@ -81,7 +81,7 @@ docker-build:
 
 docker-build-all:
 	@pids=""; \
-	for svc in auth jobs executor; do \
+	for svc in auth jobs executor products; do \
 		echo "Building $$svc..."; \
 		docker build -t $$svc --build-arg SERVICE=$$svc . & \
 		pids="$$pids $$!"; \
@@ -97,7 +97,7 @@ docker-run:
 
 docker-run-all:
 	@trap 'kill 0' INT TERM; \
-	for svc in auth jobs executor; do \
+	for svc in auth jobs executor products; do \
 		echo "Running $$svc..."; \
 		docker run --rm --env-file apps/$$svc/.env $$svc & \
 	done; \
@@ -126,7 +126,7 @@ AWS_ACCOUNT_ID ?= 000000000000
 ECR_REGISTRY ?= $(AWS_ACCOUNT_ID).dkr.ecr.$(AWS_REGION).localhost:$(FLOCI_PORT)
 ECR_KEEP_IMAGES ?= 3
 SERVICE ?= jobs
-SERVICES ?= auth jobs executor
+SERVICES ?= auth jobs executor products
 ifndef TAG
 TAG := $(shell git rev-parse --short HEAD)$(shell test -z "$$(git status --porcelain --untracked-files=no)" || echo "-dirty-$$(date +%s)")
 endif
