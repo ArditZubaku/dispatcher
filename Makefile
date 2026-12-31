@@ -1,4 +1,4 @@
-SERVICE=jobs
+SERVICE=products
 LIB=grpc
 
 setup-ci:
@@ -18,6 +18,15 @@ generate-types:
 
 migrate-db:
 	npx nx migrate-db $(SERVICE)
+
+drizzle-generate:
+	cd apps/$(SERVICE) && npx drizzle-kit generate
+
+drizzle-migrate:
+	cd apps/$(SERVICE) && npx drizzle-kit migrate
+	
+drizzle-studio:
+	cd apps/$(SERVICE) && npx drizzle-kit studio
 
 prisma-studio:
 	npx nx prisma-studio $(SERVICE)

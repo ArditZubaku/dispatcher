@@ -8,7 +8,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   const grpcUrl = app.get(ConfigService).getOrThrow<string>('AUTH_GRPC_SERVICE_URL');
   app.connectMicroservice(GrpcConfig(grpcUrl));
-  app.startAllMicroservices();
+  await app.startAllMicroservices();
   await setupBootstrap(app);
 }
 

@@ -11,6 +11,7 @@ COPY scripts ./scripts
 COPY apps/auth/package.json ./apps/auth/package.json
 COPY apps/executor/package.json ./apps/executor/package.json
 COPY apps/jobs/package.json ./apps/jobs/package.json
+COPY apps/products/package.json ./apps/products/package.json
 COPY libs/graphql/package.json ./libs/graphql/package.json
 COPY libs/grpc/package.json ./libs/grpc/package.json
 COPY libs/nestjs/package.json ./libs/nestjs/package.json

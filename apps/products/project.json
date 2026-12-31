@@ -59,6 +59,26 @@
           "NODE_OPTIONS": "--experimental-vm-modules"
         }
       }
+    },
+    "generate-drizzle-migrations": {
+      "command": "drizzle-kit generate",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "inputs": ["{projectRoot}/drizzle.config.ts"],
+      "outputs": ["{projectRoot}/drizzle"]
+    },
+    "migrate-drizzle": {
+      "command": "drizzle-kit migrate",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "drizzle-studio": {
+      "command": "drizzle-kit studio",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
     }
   }
 }
