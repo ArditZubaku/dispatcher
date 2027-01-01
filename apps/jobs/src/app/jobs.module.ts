@@ -16,8 +16,12 @@ import { Fibonacci } from './jobs';
       {
         name: PACKAGES.Auth,
         inject: [ConfigService],
-        useFactory: (cfgService: ConfigService) =>
-          GrpcConfig(cfgService.getOrThrow<string>('AUTH_GRPC_SERVICE_URL')),
+        useFactory: (cfgService: ConfigService) => {
+          return GrpcConfig({
+            url: cfgService.getOrThrow<string>('AUTH_GRPC_SERVICE_URL'),
+            package: PACKAGES.Auth,
+          });
+        },
       },
     ]),
   ],
